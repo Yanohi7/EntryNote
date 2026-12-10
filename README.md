@@ -1,31 +1,42 @@
+<img src="assets/branding/entries-icon.png" alt="" width="72" align="right">
+
 # EntryNote
 
-EntryNote — застосунок на Flutter для особистих записів: конспектів, ідей, планів, рецептів і списків справ. Дані зберігаються локально в SQLite, тому записи можна створювати, редагувати й шукати без інтернету та облікового запису. За потреби робочий простір синхронізується між пристроями через Google Drive.
+**An offline-first workspace for personal notes, plans, and reference material.**
 
-## Інтерфейс
+EntryNote is a Flutter app for keeping everyday information in one place. A single entry can hold a recipe with photos, a checklist for the week, a vocabulary table, or a voice recording. The workspace runs on local SQLite storage, so entries stay available offline. An optional Google Drive connection keeps a workspace in sync across devices.
 
-| Головний екран | Редактор запису |
-| --- | --- |
-| <img src="docs/screenshots/home.png" alt="Головний екран із картками записів, категоріями та пошуком" width="250"> | <img src="docs/screenshots/editor.png" alt="Редактор із полем тексту, інструментами форматування й кнопками вкладень" width="250"> |
+[Explore the interface](#screenshots) · [Run locally](#run-locally) · [See how it works](#architecture)
 
-На скриншотах використано демонстраційні записи.
+## Screenshots
 
-## Можливості
+| Workspace | Entry editor | Appearance |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" width="220" alt="EntryNote workspace with a grid of sample entries, search, and category shortcuts"> | <img src="docs/screenshots/editor.png" width="220" alt="Entry editor with formatting controls and options for image, audio, and file attachments"> | <img src="docs/screenshots/appearance.png" width="220" alt="Dark-mode settings with display language, brightness, and color themes"> |
 
-- **Записи й категорії.** Вкладені категорії, закріплення, обране, пошук за назвою та текстом, фільтри за датою і типом вмісту.
-- **Редактор.** Текст, списки, чеклісти й таблиці в одному записі. До запису можна додати зображення, аудіо, відео та документи. Режим читання приховує інструменти редагування.
-- **Приватна інформація.** Окремий зашифрований блок запису для конфіденційного тексту, логінів і паролів. Доступ через пароль застосунку або системне розблокування на сумісному пристрої.
-- **Персоналізація.** Світла й темна теми, кольорові схеми, власний фон та інтерфейс українською, англійською, іспанською, німецькою й польською.
+| Search filters | Photo background |
+| :---: | :---: |
+| <img src="docs/screenshots/filters.png" width="240" alt="Filter sheet with sorting, date range, and attachment type options"> | <img src="docs/screenshots/photo-background.png" width="240" alt="EntryNote workspace with an autumn photo background and a test ad banner"> |
 
-## Синхронізація
+The gallery uses sample entries. The photo background screenshot is from the project report.
 
-Вхід через Google додає ручну й автоматичну синхронізацію записів, категорій і вкладень. Знімки робочого простору зберігаються в окремій області даних застосунку `appDataFolder`. Під час обміну EntryNote зіставляє версії, враховує видалення та зберігає обидві редакції за конфлікту звичайного тексту. Для приватного вмісту з різними ключами може знадобитися додаткове розблокування.
+## Features
 
-<img src="docs/screenshots/sync.png" alt="Панель Google Drive зі статусом, перемикачем автосинхронізації та кнопкою ручної синхронізації" width="370">
+- **Organize and find entries.** Group related notes into nested categories, pin important entries, mark favorites, and search by title or text. Filter by creation date and content type, or sort by title, date, or last edit.
+- **Write and attach.** Mix text, lists, checklists, and editable tables in a single entry. Attach photos, audio, videos, or documents. Tick checklist items in reading mode, swipe through attached photos, and keep listening after leaving an entry with the mini-player and its playback-speed controls.
+- **Protect private information.** Store sensitive text, usernames, and passwords in an encrypted block within an entry. Open it with the EntryNote password or supported device authentication.
+- **Switch workspaces.** Keep personal Google workspaces and the local guest workspace separate on a device. When connecting an account, choose whether to move existing guest entries to it.
+- **Make it your own.** Use light, dark, or system appearance, pick a color palette, and set a photo background. The interface supports English, Ukrainian, Spanish, German, and Polish.
 
-## Запуск
+## Google Drive sync
 
-Потрібен Flutter SDK із версією Dart, сумісною з [pubspec.yaml](pubspec.yaml), і налаштований пристрій або емулятор. Для локального запуску реєстрація в Google, налаштування реклами та покупки не потрібні.
+Google sign-in enables manual and automatic sync for entries, categories, and attachments. EntryNote stores workspace snapshots in the app-specific `appDataFolder` on Drive. The merge process applies deletions and preserves both versions when regular entry text conflicts.
+
+<img src="docs/screenshots/sync.png" alt="Google Drive profile panel with auto-sync, last sync status, and a Sync now button" width="340">
+
+## Run locally
+
+Install a Flutter SDK with a Dart version compatible with [pubspec.yaml](pubspec.yaml), then connect a device or start an emulator. From the repository root:
 
 ```sh
 flutter pub get
@@ -33,40 +44,41 @@ flutter devices
 flutter run
 ```
 
-Для демонстрації є окремий робочий простір з українськими й англійськими прикладами: списками справ, рецептами та словником у таблиці. Він використовує власну локальну базу.
+Select **Continue offline** to explore the app locally. To open a separate demo workspace populated with English and Ukrainian examples, including recipes, checklists, and a vocabulary table:
 
 ```sh
 flutter run -t test/tools/run_test_workspace.dart
 ```
 
-Цей самий запуск доступний у VS Code через конфігурацію **Entries — Test workspace**.
+The **Entries — Test workspace** launch configuration in VS Code runs the same demo and uses a separate local database.
 
-## Архітектура
+## Architecture
 
-Проєкт організовано за функціями. У модулях записів і категорій інтерфейс та стан відокремлені від правил роботи з даними. Наприклад, редактор передає дані в `EntryCubit`, сценарій `CreateEntry` перевіряє заголовок і вибирає категорію, а реалізація репозиторію зберігає запис у SQLite.
+EntryNote groups code by feature and separates UI state, domain operations, and persistence. When an entry is saved, [`EntryCubit`](lib/features/entry/presentation/cubit/entry_cubit.dart) calls [`CreateEntry`](lib/features/entry/domain/usecases/create_entry.dart), which validates the entry and delegates persistence to the repository. SQLite handles storage and schema migrations. The Drive module handles snapshot creation and merging independently of the editor.
 
-| Частина | Призначення |
+| Area | Where to look |
 | --- | --- |
-| [`lib/app`](lib/app) | Підключення залежностей та основний інтерфейс застосунку. |
-| [`lib/features/entry`](lib/features/entry), [`lib/features/category`](lib/features/category) | Екрани й стан (`presentation`), сутності та сценарії (`domain`), моделі та доступ до даних (`data`). |
-| [`lib/core/database`](lib/core/database) | Схема SQLite, міграції та локальні профілі. |
-| [`lib/features/cloud_sync`](lib/features/cloud_sync) | Вхід через Google, формування знімків і узгодження версій. |
-| [`lib/l10n`](lib/l10n) | Словники перекладів і згенеровані локалізації. |
-| [`test`](test) | Перевірки редактора, пошуку, локального сховища та синхронізації. |
+| App setup, themes, and localizations | [`lib/app`](lib/app), [`lib/core/theme`](lib/core/theme), [`lib/l10n`](lib/l10n) |
+| Entry and category UI, domain, and data layers | [`lib/features/entry`](lib/features/entry), [`lib/features/category`](lib/features/category) |
+| Local profiles and SQLite migrations | [`lib/core/database`](lib/core/database) |
+| Encrypted private blocks | [`PrivateContentStore`](lib/core/security/private_content_store.dart) |
+| Google sign-in, guest transfer, and snapshot reconciliation | [`lib/features/cloud_sync`](lib/features/cloud_sync) |
 
-Окремий приклад патерну **Strategy** для сортування записів реалізовано в гілці [`lab12-patterns`](https://github.com/Yanohi7/flutter_application_1/tree/lab12-patterns).
+The [`lab12-patterns` branch](https://github.com/Yanohi7/flutter_application_1/tree/lab12-patterns) includes a Strategy-pattern refactor for entry sorting.
+
+## Integrations and checks
+
+The offline workspace is available without service credentials. Configure the integrations for the target build as needed.
+
+| Integration | Build setup |
+| --- | --- |
+| Google Drive | Enable the Drive API and configure a Google OAuth client for the target platform. |
+| AdMob | Android and iOS support adaptive banners and rewarded ads. Debug builds use test ads by default. Live ads require platform-specific app and ad unit IDs. |
+| RevenueCat | The Android Premium dialog supports purchasing and restoring a lifetime entitlement. Configure `REVENUECAT_SDK_KEY` and `REVENUECAT_ENTITLEMENT_ID`. Debug builds support RevenueCat Test Store. |
+
+The automated suite covers entry editing, queries, database migrations, and workspace synchronization.
 
 ```sh
 flutter analyze
 flutter test
 ```
-
-## Конфігурація інтеграцій
-
-| Інтеграція | Налаштування |
-| --- | --- |
-| Google Drive | OAuth-клієнт для цільової платформи й увімкнений Drive API. Для Android реєструються пакет і сертифікат підпису, для iOS і macOS — клієнт і URL-схема в локальному `GoogleOAuth.local.xcconfig`, для Windows і Linux — `ENTRIES_GOOGLE_DESKTOP_CLIENT_ID`. |
-| AdMob | Банери й реклама з винагородою на Android та iOS. У режимі налагодження за замовчуванням використовуються тестові оголошення. Для релізу потрібні ідентифікатори застосунку й рекламних блоків відповідної платформи. |
-| RevenueCat | Android-інтеграція Premium використовує `REVENUECAT_SDK_KEY` та `REVENUECAT_ENTITLEMENT_ID`. Режим налагодження підтримує тестовий магазин. |
-
-Конфігурації сервісів і підпису релізу задаються локально. Основні сценарії з записами й категоріями працюють у гостьовому режимі.
