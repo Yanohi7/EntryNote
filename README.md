@@ -1,121 +1,72 @@
 # EntryNote
 
-A new Flutter project.
+EntryNote — застосунок на Flutter для особистих записів: конспектів, ідей, планів, рецептів і списків справ. Дані зберігаються локально в SQLite, тому записи можна створювати, редагувати й шукати без інтернету та облікового запису. За потреби робочий простір синхронізується між пристроями через Google Drive.
 
-## Getting Started
+## Інтерфейс
 
-This project is a starting point for a Flutter application.
+| Головний екран | Редактор запису |
+| --- | --- |
+| <img src="docs/screenshots/home.png" alt="Головний екран із картками записів, категоріями та пошуком" width="250"> | <img src="docs/screenshots/editor.png" alt="Редактор із полем тексту, інструментами форматування й кнопками вкладень" width="250"> |
 
-A few resources to get you started if this is your first Flutter project:
+На скриншотах використано демонстраційні записи.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Можливості
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Записи й категорії.** Вкладені категорії, закріплення, обране, пошук за назвою та текстом, фільтри за датою і типом вмісту.
+- **Редактор.** Текст, списки, чеклісти й таблиці в одному записі. До запису можна додати зображення, аудіо, відео та документи. Режим читання приховує інструменти редагування.
+- **Приватна інформація.** Окремий зашифрований блок запису для конфіденційного тексту, логінів і паролів. Доступ через пароль застосунку або системне розблокування на сумісному пристрої.
+- **Персоналізація.** Світла й темна теми, кольорові схеми, власний фон та інтерфейс українською, англійською, іспанською, німецькою й польською.
 
-## Local databases
+## Синхронізація
 
-The app uses one SQLite schema for notes, categories, attachments, and related
-metadata. A normal installation opens one active file named `entries.db`. On
-Windows and Linux this file is in the app's support directory. On mobile the
-platform's SQLite directory is used. There is no database server to deploy.
+Вхід через Google додає ручну й автоматичну синхронізацію записів, категорій і вкладень. Знімки робочого простору зберігаються в окремій області даних застосунку `appDataFolder`. Під час обміну EntryNote зіставляє версії, враховує видалення та зберігає обидві редакції за конфлікту звичайного тексту. Для приватного вмісту з різними ключами може знадобитися додаткове розблокування.
 
-On the first launch after an upgrade, the app checks for the former
-`test_database.db`, validates a copy, and opens it as `entries.db`. The old file
-is retained as a backup. Close the old version before launching the updated app.
-If two legacy copies both contain notes or custom categories, the app stops the
-migration rather than guessing which copy to use.
+<img src="docs/screenshots/sync.png" alt="Панель Google Drive зі статусом, перемикачем автосинхронізації та кнопкою ручної синхронізації" width="370">
 
-### Populated test database
+## Запуск
 
-`test/data/entries_test.db` contains separate English and Ukrainian category
-trees with practical notes, recipes, task lists, and vocabulary tables.
-Launch **Entries — Test workspace** in VS Code to open this sample data
-with working attachments. The personal workspace opens `entries.db`.
-
-To create the test database if it is missing, run:
+Потрібен Flutter SDK із версією Dart, сумісною з [pubspec.yaml](pubspec.yaml), і налаштований пристрій або емулятор. Для локального запуску реєстрація в Google, налаштування реклами та покупки не потрібні.
 
 ```sh
-flutter test test/tools/build_test_database.dart
+flutter pub get
+flutter devices
+flutter run
 ```
 
-To replace the generated sample data, add
-`--dart-define=REPLACE_TEST_DATABASE=true`.
+Для демонстрації є окремий робочий простір з українськими й англійськими прикладами: списками справ, рецептами та словником у таблиці. Він використовує власну локальну базу.
 
-## Mobile ads
-
-A plain `flutter run` and the test workspace use Google's sample ad units.
-On Android, run `flutter run --dart-define=ENTRIES_ADMOB_LIVE=true` to use
-your own AdMob units. Mobile release builds use your configured App ID and
-ad unit IDs by default.
-
-- Android build defines: `ENTRIES_ADMOB_ANDROID_APP_ID`,
-  `ENTRIES_ADMOB_ANDROID_BANNER_ID`, and `ENTRIES_ADMOB_ANDROID_REWARDED_ID`.
-  The Android manifest reads the App ID from the same build defines.
-- iOS build defines: `ENTRIES_ADMOB_IOS_APP_ID`, `ENTRIES_ADMOB_IOS_BANNER_ID`,
-  and `ENTRIES_ADMOB_IOS_REWARDED_ID`. Set the matching App ID in
-  `ios/Flutter/AdMob.local.xcconfig` for the iOS release using
-  `ENTRIES_ADMOB_APP_ID = your-app-id`.
-
-Supply each build define as `--dart-define=NAME=value`. Configure and publish
-the applicable consent messages in AdMob's **Privacy & messaging** section.
-Use the test-workspace target to verify rewards before enabling live ads.
-
-Store your Android AdMob IDs in the ignored `entrynote.release.local.json`
-at the project root. Explicit
-`--dart-define` and `--dart-define-from-file` values take precedence.
-Use the platform's own App ID and distinct banner and rewarded IDs from the
-same publisher.
-
-## Android release signing
-
-Use the upload key already registered in Play Console if one exists. For a
-first release, create an upload keystore in Android Studio and back it up.
-Create the ignored file `android/key.properties` locally. On Windows, use
-forward slashes in the path.
-
-```properties
-storeFile=C:/path/to/entrynote-upload.jks
-storePassword=your-keystore-password
-keyAlias=upload
-keyPassword=your-key-password
+```sh
+flutter run -t test/tools/run_test_workspace.dart
 ```
 
-Build the bundle with `flutter build appbundle --release` and include the
-live build defines when ads are ready. The release build requires the
-upload keystore. Keep the keystore and passwords outside source control.
-For Google sign-in in a Play-distributed build, register the Android
-package name and the **Play app signing certificate SHA-1** in the Google
-Cloud project. For a locally installed APK signed with the upload key,
-register that certificate SHA-1 as well if you plan to test that APK.
+Цей самий запуск доступний у VS Code через конфігурацію **Entries — Test workspace**.
 
-## Google Drive across platforms
+## Архітектура
 
-Use OAuth clients from the same Google Cloud project and enable the Drive API
-in that project. While the OAuth app is in Testing, add the test Google
-accounts to its audience. The Android client is configured in Google Cloud
-using the Android package and signing certificate, and the app uses the
-existing Web client ID during Android sign-in.
+Проєкт організовано за функціями. У модулях записів і категорій інтерфейс та стан відокремлені від правил роботи з даними. Наприклад, редактор передає дані в `EntryCubit`, сценарій `CreateEntry` перевіряє заголовок і вибирає категорію, а реалізація репозиторію зберігає запис у SQLite.
 
-- **iPhone and Mac.** Create an iOS-type OAuth client for each target bundle
-  identifier as applicable. Put the client ID and reversed URL scheme in
-  `ios/Flutter/GoogleOAuth.local.xcconfig` and
-  `macos/Runner/Configs/GoogleOAuth.local.xcconfig` respectively.
-  Use the settings `ENTRIES_GOOGLE_CLIENT_ID` and
-  `ENTRIES_GOOGLE_REVERSED_CLIENT_ID`.
-- **Windows and Linux.** Pass `ENTRIES_GOOGLE_DESKTOP_CLIENT_ID` using the
-  Desktop OAuth client. If the OAuth client configuration requires its
-  installed-app secret, supply `ENTRIES_GOOGLE_DESKTOP_CLIENT_SECRET` in
-  the local build defines. The desktop app signs in through the system
-  browser and uses a localhost callback. The installed client credential
-  is part of the built executable. Never use a Web client secret here.
+| Частина | Призначення |
+| --- | --- |
+| [`lib/app`](lib/app) | Підключення залежностей та основний інтерфейс застосунку. |
+| [`lib/features/entry`](lib/features/entry), [`lib/features/category`](lib/features/category) | Екрани й стан (`presentation`), сутності та сценарії (`domain`), моделі та доступ до даних (`data`). |
+| [`lib/core/database`](lib/core/database) | Схема SQLite, міграції та локальні профілі. |
+| [`lib/features/cloud_sync`](lib/features/cloud_sync) | Вхід через Google, формування знімків і узгодження версій. |
+| [`lib/l10n`](lib/l10n) | Словники перекладів і згенеровані локалізації. |
+| [`test`](test) | Перевірки редактора, пошуку, локального сховища та синхронізації. |
 
-From Profile, connect Google Drive and select **Sync now**. If both
-devices edit offline, open **Review** and choose **Keep both**. Differing
-Drive entries and attachments are copied into **Google Drive copies**.
-Existing local entries and the local profile are kept. Earlier Drive
-revisions are retained. If private information uses different encryption
-keys, both versions remain separate until the key conflict is resolved.
+Окремий приклад патерну **Strategy** для сортування записів реалізовано в гілці [`lab12-patterns`](https://github.com/Yanohi7/flutter_application_1/tree/lab12-patterns).
+
+```sh
+flutter analyze
+flutter test
+```
+
+## Конфігурація інтеграцій
+
+| Інтеграція | Налаштування |
+| --- | --- |
+| Google Drive | OAuth-клієнт для цільової платформи й увімкнений Drive API. Для Android реєструються пакет і сертифікат підпису, для iOS і macOS — клієнт і URL-схема в локальному `GoogleOAuth.local.xcconfig`, для Windows і Linux — `ENTRIES_GOOGLE_DESKTOP_CLIENT_ID`. |
+| AdMob | Банери й реклама з винагородою на Android та iOS. У режимі налагодження за замовчуванням використовуються тестові оголошення. Для релізу потрібні ідентифікатори застосунку й рекламних блоків відповідної платформи. |
+| RevenueCat | Android-інтеграція Premium використовує `REVENUECAT_SDK_KEY` та `REVENUECAT_ENTITLEMENT_ID`. Режим налагодження підтримує тестовий магазин. |
+
+Конфігурації сервісів і підпису релізу задаються локально. Основні сценарії з записами й категоріями працюють у гостьовому режимі.
