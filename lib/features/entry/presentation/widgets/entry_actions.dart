@@ -1,4 +1,4 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 import '../../../category/presentation/pages/category_create_page.dart';
 // Share edit, move, duplicate and delete flows between card menus and the entry reading page
@@ -13,9 +13,10 @@ import '../../domain/entities/entry.dart';
 import '../cubit/entry_cubit.dart';
 import '../cubit/entry_state.dart';
 import '../entry_playback.dart';
+import '../entry_transfer.dart';
 import '../pages/entry_details_page.dart';
 
-enum EntryAction { edit, move, duplicate, delete }
+enum EntryAction { edit, move, duplicate, export, delete }
 
 class EntryActions {
   static bool _busy(EntryCubit cubit) =>
@@ -88,6 +89,11 @@ class EntryActions {
                 Icons.copy_outlined,
               ),
               item(
+                EntryAction.export,
+                AppLocalizations.of(context)!.exportEntry,
+                Icons.ios_share,
+              ),
+              item(
                 EntryAction.delete,
                 AppLocalizations.of(context)!.delete,
                 Icons.delete_outline,
@@ -101,6 +107,9 @@ class EntryActions {
     if (!context.mounted || action == null || _busy(cubit)) return false;
 
     switch (action) {
+      case EntryAction.export:
+        await EntryTransfer.export(context, entry);
+        return false;
       case EntryAction.edit:
         await edit(context, entry);
         return false;

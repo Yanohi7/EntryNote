@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter_application_1/core/database/database_helper.dart';
-import 'package:flutter_application_1/core/database/entries_database_migration.dart';
+import 'package:entrynote/core/database/database_helper.dart';
+import 'package:entrynote/core/database/entries_database_migration.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';

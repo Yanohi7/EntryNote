@@ -134,7 +134,7 @@ class DatabaseHelper {
     final path = await _resolvePath();
     return await openDatabase(
       path,
-      version: 10,
+      version: 11,
       // Enable SQLite relationship checks on every opened connection
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON;');
@@ -235,6 +235,7 @@ class DatabaseHelper {
         if (oldVersion < 8) await _addAccountColumns(db);
         if (oldVersion < 9) await _createGuestTransfer(db);
         if (oldVersion < 10) await _createPrivateKeyTable(db);
+        if (oldVersion < 11) await _createEntryImportTables(db);
       },
     );
   }
@@ -555,6 +556,29 @@ class DatabaseHelper {
     await _addAccountColumns(db);
     await _createGuestTransfer(db);
     await _createPrivateKeyTable(db);
+    await _createEntryImportTables(db);
+  }
+
+  Future<void> _createEntryImportTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE entry_import_receipts (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        transfer_id TEXT NOT NULL,
+        PRIMARY KEY (user_id, transfer_id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE entry_import_inboxes (
+        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        category_id INTEGER NOT NULL,
+        FOREIGN KEY (user_id, category_id) REFERENCES categories(user_id, id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE entry_import_staging (
+        session_id TEXT PRIMARY KEY
+      )
+    ''');
   }
 
   Future<void> _createPrivateKeyTable(Database db) => db.execute('''

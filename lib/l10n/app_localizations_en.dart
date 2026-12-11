@@ -1660,4 +1660,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get incorrectPrivateMergePassword => 'Incorrect private password.';
+
+  @override
+  String get exportEntry => 'Export entry';
+
+  @override
+  String get exportCategory => 'Export category';
+
+  @override
+  String get importCategory => 'Import category';
+
+  @override
+  String get exportGeneral => 'General export';
+
+  @override
+  String get importGeneral => 'General import';
+
+  @override
+  String get generalImportDescription =>
+      'Add all categories, notes and attachments from this archive. Categories with matching names at the same level are merged.';
+
+  @override
+  String get structureImported => 'Structure imported.';
+
+  @override
+  String get importInbox => 'Import';
+
+  @override
+  String get importDirectly => 'Import directly';
+
+  @override
+  String importIntoCategory(String name) {
+    return 'Into “$name”';
+  }
+
+  @override
+  String get archiveAlreadyImported => 'This copy was already imported';
+
+  @override
+  String get archiveAlreadyImportedMessage =>
+      'This profile already received the contents of this file. You can import it again if you want another copy of its notes.';
+
+  @override
+  String get importAnyway => 'Import anyway';
+
+  @override
+  String get confirmRepeatImport => 'Confirm repeat import';
+
+  @override
+  String get confirmRepeatImportMessage =>
+      'Import this file again? This will add new copies of its notes. Matching categories will be merged at the chosen destination.';
+
+  @override
+  String get invalidStructureFile =>
+      'This ZIP is damaged or does not contain an EntryNote structure.';
+
+  @override
+  String get structureMetadataTooLarge =>
+      'The category and note data in this archive is too large.';
+
+  @override
+  String get notEnoughTransferSpace =>
+      'There is not enough free storage for this transfer.';
+
+  @override
+  String importCategoryConfirmation(String category) {
+    return 'Import “$category” with all its entries and subcategories?';
+  }
+
+  @override
+  String get categoryImported => 'Category imported.';
+
+  @override
+  String get invalidCategoryFile =>
+      'This ZIP is damaged or is not an EntryNote category archive.';
+
+  @override
+  String get categoryFileTooLarge =>
+      'This archive contains too many files or too much note data.';
+
+  @override
+  String get exportCategoryHint =>
+      'Download or send a ZIP with all entries and subcategories.';
+
+  @override
+  String get shareExportFile => 'Send file';
+
+  @override
+  String get saveExportFile => 'Download file';
+
+  @override
+  String get exportFileSaved => 'File saved.';
+
+  @override
+  String get copyEntryText => 'Copy text';
+
+  @override
+  String get copyEntryTextHint => 'Title, text, lists, checklists and tables.';
+
+  @override
+  String get exportEntryFile => 'Export entry file';
+
+  @override
+  String get exportEntryFileHint =>
+      'Text, photos, audio and other attachments in a .entrynote file.';
+
+  @override
+  String get entryTextCopied => 'Entry text copied.';
+
+  @override
+  String get importEntry => 'Import entry';
+
+  @override
+  String get entryImported => 'Entry imported.';
+
+  @override
+  String get entryFilePassword => 'Password for this file';
+
+  @override
+  String get entryFilePasswordHint =>
+      'Set a password for the private information in this export.';
+
+  @override
+  String get enterEntryFilePassword => 'Enter the password set for this file.';
+
+  @override
+  String get invalidEntryFile =>
+      'This file is damaged or has an unsupported format.';
+
+  @override
+  String get entryFileTooLarge =>
+      'The entry file can contain up to 512 MB of data.';
+
+  @override
+  String get entryAttachmentMissing =>
+      'An attachment is missing. Restore it before exporting.';
+
+  @override
+  String get entryTransferFailed =>
+      'Could not complete the operation. Please try again.';
+
+  @override
+  String importEntryConfirmation(String title, int count, String category) {
+    return '$title\nAttachments: $count\nDirect import places this note in “$category”.';
+  }
 }

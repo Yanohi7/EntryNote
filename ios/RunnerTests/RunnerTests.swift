@@ -1,12 +1,19 @@
-import Flutter
-import UIKit
+import UniformTypeIdentifiers
 import XCTest
 
 class RunnerTests: XCTestCase {
 
-  func testExample() {
-    // If you add code to the Runner application, consider adding tests here.
-    // See https://developer.apple.com/documentation/xctest for more information about using XCTest.
+  func testEntryNoteFilesAreRegisteredWithTheHostApp() throws {
+    let documents = try XCTUnwrap(
+      Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes") as? [[String: Any]]
+    )
+    XCTAssertTrue(documents.contains { document in
+      (document["LSItemContentTypes"] as? [String])?.contains("app.entrynote.entry") == true
+    })
+
+    let entryNote = try XCTUnwrap(UTType(filenameExtension: "entrynote"))
+    XCTAssertEqual(entryNote.identifier, "app.entrynote.entry")
+    XCTAssertTrue(entryNote.conforms(to: .data))
   }
 
 }

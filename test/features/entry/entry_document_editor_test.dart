@@ -1,10 +1,10 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/core/theme/app_theme.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_document_editor.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_formatted_content.dart';
+import 'package:entrynote/core/theme/app_theme.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_document_editor.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_formatted_content.dart';
 
 void main() {
   testWidgets(

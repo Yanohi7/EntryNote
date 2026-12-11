@@ -1684,4 +1684,150 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get incorrectPrivateMergePassword => 'Falsches privates Passwort.';
+
+  @override
+  String get exportEntry => 'Eintrag exportieren';
+
+  @override
+  String get exportCategory => 'Kategorie exportieren';
+
+  @override
+  String get importCategory => 'Kategorie importieren';
+
+  @override
+  String get exportGeneral => 'Gesamtexport';
+
+  @override
+  String get importGeneral => 'Gesamtimport';
+
+  @override
+  String get generalImportDescription =>
+      'Alle Kategorien, Notizen und Anhänge aus diesem Archiv hinzufügen? Gleichnamige Kategorien auf derselben Ebene werden zusammengeführt.';
+
+  @override
+  String get structureImported => 'Struktur importiert.';
+
+  @override
+  String get importInbox => 'Import';
+
+  @override
+  String get importDirectly => 'Direkt importieren';
+
+  @override
+  String importIntoCategory(String name) {
+    return 'In „$name“';
+  }
+
+  @override
+  String get archiveAlreadyImported => 'Diese Kopie wurde bereits importiert';
+
+  @override
+  String get archiveAlreadyImportedMessage =>
+      'Der Inhalt dieser Datei wurde bereits in dieses Profil importiert. Bei Bedarf kannst du weitere Kopien der Notizen hinzufügen.';
+
+  @override
+  String get importAnyway => 'Trotzdem importieren';
+
+  @override
+  String get confirmRepeatImport => 'Erneuten Import bestätigen';
+
+  @override
+  String get confirmRepeatImportMessage =>
+      'Diese Datei erneut importieren? Weitere Kopien der Notizen werden hinzugefügt. Gleichnamige Kategorien werden am gewählten Ziel zusammengeführt.';
+
+  @override
+  String get invalidStructureFile =>
+      'Diese ZIP-Datei ist beschädigt oder enthält keine EntryNote-Struktur.';
+
+  @override
+  String get structureMetadataTooLarge =>
+      'Die Kategorie- und Notizdaten in diesem Archiv sind zu groß.';
+
+  @override
+  String get notEnoughTransferSpace =>
+      'Für diese Übertragung ist nicht genug Speicherplatz frei.';
+
+  @override
+  String importCategoryConfirmation(String category) {
+    return '„$category“ mit allen Einträgen und Unterkategorien importieren?';
+  }
+
+  @override
+  String get categoryImported => 'Kategorie importiert.';
+
+  @override
+  String get invalidCategoryFile =>
+      'Diese ZIP-Datei ist beschädigt oder enthält kein EntryNote-Kategoriearchiv.';
+
+  @override
+  String get categoryFileTooLarge =>
+      'Das Archiv enthält zu viele Dateien oder Notizdaten.';
+
+  @override
+  String get exportCategoryHint =>
+      'Laden Sie eine ZIP-Datei mit allen Einträgen und Unterkategorien herunter oder senden Sie sie.';
+
+  @override
+  String get shareExportFile => 'Datei senden';
+
+  @override
+  String get saveExportFile => 'Datei herunterladen';
+
+  @override
+  String get exportFileSaved => 'Datei gespeichert.';
+
+  @override
+  String get copyEntryText => 'Text kopieren';
+
+  @override
+  String get copyEntryTextHint =>
+      'Titel, Text, Listen, Checklisten und Tabellen.';
+
+  @override
+  String get exportEntryFile => 'Eintragsdatei exportieren';
+
+  @override
+  String get exportEntryFileHint =>
+      'Text, Fotos, Audio und weitere Anhänge in einer .entrynote-Datei.';
+
+  @override
+  String get entryTextCopied => 'Eintragstext kopiert.';
+
+  @override
+  String get importEntry => 'Eintrag importieren';
+
+  @override
+  String get entryImported => 'Eintrag importiert.';
+
+  @override
+  String get entryFilePassword => 'Passwort für diese Datei';
+
+  @override
+  String get entryFilePasswordHint =>
+      'Legen Sie ein Passwort für die privaten Informationen in diesem Export fest.';
+
+  @override
+  String get enterEntryFilePassword =>
+      'Geben Sie das für diese Datei festgelegte Passwort ein.';
+
+  @override
+  String get invalidEntryFile =>
+      'Diese Datei ist beschädigt oder hat ein nicht unterstütztes Format.';
+
+  @override
+  String get entryFileTooLarge =>
+      'Die Eintragsdatei kann bis zu 512 MB Daten enthalten.';
+
+  @override
+  String get entryAttachmentMissing =>
+      'Ein Anhang fehlt. Stellen Sie ihn vor dem Export wieder her.';
+
+  @override
+  String get entryTransferFailed =>
+      'Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.';
+
+  @override
+  String importEntryConfirmation(String title, int count, String category) {
+    return '$title\nAnhänge: $count\nBeim direkten Import wird die Notiz in „$category“ abgelegt.';
+  }
 }

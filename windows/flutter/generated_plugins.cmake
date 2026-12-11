@@ -9,6 +9,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   record_windows
   screen_retriever_windows
   url_launcher_windows
+  share_plus
   window_manager
 )
 

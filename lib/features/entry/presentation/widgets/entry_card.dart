@@ -1,7 +1,7 @@
 // Display a compact entry preview, category path and quick actions without writing storage directly
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/category/presentation/category_display_name.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
+import 'package:entrynote/features/category/presentation/category_display_name.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

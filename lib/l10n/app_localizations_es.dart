@@ -1671,4 +1671,150 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get incorrectPrivateMergePassword => 'Contraseña privada incorrecta.';
+
+  @override
+  String get exportEntry => 'Exportar entrada';
+
+  @override
+  String get exportCategory => 'Exportar categoría';
+
+  @override
+  String get importCategory => 'Importar categoría';
+
+  @override
+  String get exportGeneral => 'Exportación general';
+
+  @override
+  String get importGeneral => 'Importación general';
+
+  @override
+  String get generalImportDescription =>
+      'Añade todas las categorías, notas y archivos adjuntos del archivo. Las categorías con el mismo nombre en el mismo nivel se combinan.';
+
+  @override
+  String get structureImported => 'Estructura importada.';
+
+  @override
+  String get importInbox => 'Importación';
+
+  @override
+  String get importDirectly => 'Importar directamente';
+
+  @override
+  String importIntoCategory(String name) {
+    return 'En «$name»';
+  }
+
+  @override
+  String get archiveAlreadyImported => 'Esta copia ya se ha importado';
+
+  @override
+  String get archiveAlreadyImportedMessage =>
+      'Este perfil ya recibió el contenido de este archivo. Puedes volver a importarlo si quieres otra copia de sus notas.';
+
+  @override
+  String get importAnyway => 'Importar de todos modos';
+
+  @override
+  String get confirmRepeatImport => 'Confirmar la importación repetida';
+
+  @override
+  String get confirmRepeatImportMessage =>
+      '¿Importar este archivo de nuevo? Se añadirán nuevas copias de las notas. Las categorías coincidentes se combinarán en el destino elegido.';
+
+  @override
+  String get invalidStructureFile =>
+      'Este ZIP está dañado o no contiene una estructura de EntryNote.';
+
+  @override
+  String get structureMetadataTooLarge =>
+      'Los datos de categorías y notas del archivo son demasiado grandes.';
+
+  @override
+  String get notEnoughTransferSpace =>
+      'No hay suficiente espacio libre para esta transferencia.';
+
+  @override
+  String importCategoryConfirmation(String category) {
+    return '¿Importar «$category» con todas sus notas y subcategorías?';
+  }
+
+  @override
+  String get categoryImported => 'Categoría importada.';
+
+  @override
+  String get invalidCategoryFile =>
+      'Este ZIP está dañado o no es un archivo de categoría de EntryNote.';
+
+  @override
+  String get categoryFileTooLarge =>
+      'El archivo contiene demasiados elementos o demasiados datos de notas.';
+
+  @override
+  String get exportCategoryHint =>
+      'Descarga o envía un archivo ZIP con todas las notas y subcategorías.';
+
+  @override
+  String get shareExportFile => 'Enviar archivo';
+
+  @override
+  String get saveExportFile => 'Descargar archivo';
+
+  @override
+  String get exportFileSaved => 'Archivo guardado.';
+
+  @override
+  String get copyEntryText => 'Copiar texto';
+
+  @override
+  String get copyEntryTextHint =>
+      'Título, texto, listas, listas de tareas y tablas.';
+
+  @override
+  String get exportEntryFile => 'Exportar archivo de entrada';
+
+  @override
+  String get exportEntryFileHint =>
+      'Texto, fotos, audio y otros adjuntos en un archivo .entrynote.';
+
+  @override
+  String get entryTextCopied => 'Texto de la entrada copiado.';
+
+  @override
+  String get importEntry => 'Importar entrada';
+
+  @override
+  String get entryImported => 'Entrada importada.';
+
+  @override
+  String get entryFilePassword => 'Contraseña para este archivo';
+
+  @override
+  String get entryFilePasswordHint =>
+      'Establece una contraseña para la información privada de esta exportación.';
+
+  @override
+  String get enterEntryFilePassword =>
+      'Introduce la contraseña de este archivo.';
+
+  @override
+  String get invalidEntryFile =>
+      'Este archivo está dañado o tiene un formato no compatible.';
+
+  @override
+  String get entryFileTooLarge =>
+      'El archivo de entrada puede contener hasta 512 MB de datos.';
+
+  @override
+  String get entryAttachmentMissing =>
+      'Falta un archivo adjunto. Restáurelo antes de exportar.';
+
+  @override
+  String get entryTransferFailed =>
+      'No se pudo completar la operación. Vuelva a intentarlo.';
+
+  @override
+  String importEntryConfirmation(String title, int count, String category) {
+    return '$title\nArchivos adjuntos: $count\nLa importación directa añade la nota a «$category».';
+  }
 }

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/entry/domain/entities/entry.dart';
-import 'package:flutter_application_1/features/entry/domain/entities/media_attachment.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_filter_sheet.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_query.dart';
+import 'package:entrynote/features/entry/domain/entities/entry.dart';
+import 'package:entrynote/features/entry/domain/entities/media_attachment.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_filter_sheet.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_query.dart';
 
 const _checklist =
     '::entry-checklist {"title":"Tasks","items":[{"text":"Buy milk","checked":false}]}';

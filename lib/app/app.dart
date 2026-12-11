@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart' show ChangeNotifierProvider, Selector;
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/core/presentation/app_brand.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
+import 'package:entrynote/core/presentation/app_brand.dart';
 
 import '../core/database/database_helper.dart';
 import '../core/theme/app_theme.dart';

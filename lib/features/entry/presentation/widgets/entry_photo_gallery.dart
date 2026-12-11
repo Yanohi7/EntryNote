@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 import '../../../../core/presentation/app_preferences.dart';
 import '../../domain/entities/media_attachment.dart';

@@ -1,7 +1,7 @@
 // Show deletion impact counts and require confirmation before removing a category branch
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/category/presentation/category_display_name.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
+import 'package:entrynote/features/category/presentation/category_display_name.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -33,27 +33,19 @@ class CategoryDeletePage extends StatefulWidget {
 
 class _CategoryDeletePageState extends State<CategoryDeletePage> {
   CategoryDeletionSummary? _summary;
-  bool _loading = true;
+  late bool _loading;
   bool _deleting = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _loadSummary();
+    _loading = !widget.category.isDefault;
+    if (_loading) _loadSummary();
   }
 
   // Load affected counts for confirmation while keeping deletion disabled until they arrive
   Future<void> _loadSummary() async {
-    if (widget.category.isDefault) {
-      setState(() {
-        _loading = false;
-        _error = AppLocalizations.of(context)!
-            .theDefaultCategoryCannotBeDeleted;
-      });
-      return;
-    }
-
     setState(() {
       _loading = true;
       _error = null;
@@ -114,6 +106,9 @@ class _CategoryDeletePageState extends State<CategoryDeletePage> {
   Widget build(BuildContext context) {
     final summary = _summary;
     final colors = Theme.of(context).colorScheme;
+    final error = widget.category.isDefault
+        ? AppLocalizations.of(context)!.theDefaultCategoryCannotBeDeleted
+        : _error;
 
     return PopScope(
       // Keep the confirmation page open while storage is changing
@@ -164,9 +159,9 @@ class _CategoryDeletePageState extends State<CategoryDeletePage> {
                 AppLocalizations.of(context)!.thisActionCannotBeUndoneInTheApp,
               ),
             ],
-            if (_error != null) ...[
+            if (error != null) ...[
               const SizedBox(height: 16),
-              Text(_error!, style: TextStyle(color: colors.error)),
+              Text(error, style: TextStyle(color: colors.error)),
               if (summary == null && !widget.category.isDefault)
                 TextButton(
                   onPressed: _loading ? null : _loadSummary,

@@ -1,5 +1,5 @@
 // Keep decrypted private text in a short-lived authenticated screen and return only ciphertext
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 import 'dart:async';
 

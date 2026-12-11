@@ -2,10 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/app/app.dart';
-import 'package:flutter_application_1/core/database/database_helper.dart';
-import 'package:flutter_application_1/features/profile/data/profile_store.dart';
-import 'package:flutter_application_1/features/profile/presentation/widgets/profile_avatar.dart';
+import 'package:entrynote/app/app.dart';
+import 'package:entrynote/core/database/database_helper.dart';
+import 'package:entrynote/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:entrynote/features/profile/data/profile_store.dart';
+import 'package:entrynote/features/profile/presentation/widgets/profile_avatar.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_categories_repository.dart';
@@ -35,20 +37,27 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Capture your ideas'), findsOneWidget);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(OnboardingScreen)),
+      )!;
+      expect(find.text(l10n.onboardingCaptureTitle), findsOneWidget);
       if (launch == 0) {
-        await tester.tap(find.text('Next'));
+        await tester.tap(find.text(l10n.next));
         await tester.pumpAndSettle();
-        expect(find.text('Give everything a place'), findsOneWidget);
-        await tester.tap(find.text('Next'));
+        expect(find.text(l10n.onboardingOrganizeTitle), findsOneWidget);
+        await tester.tap(find.text(l10n.next));
         await tester.pumpAndSettle();
-        expect(find.text('Take your entries with you'), findsOneWidget);
-        expect(find.textContaining('Sign in with Google'), findsOneWidget);
+        expect(find.text(l10n.onboardingPrivacyTitle), findsOneWidget);
+        await tester.tap(find.text(l10n.next));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.takeYourEntriesWithYou), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
-      await tester.tap(find.text('Skip'));
+      await tester.tap(
+        find.text(launch == 0 ? l10n.startUsingEntries : l10n.skip),
+      );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Profile'), findsOneWidget);
+      expect(find.byTooltip(l10n.profile), findsOneWidget);
       final avatar = find.byType(ProfileAvatar);
       expect(
         find.descendant(of: avatar, matching: find.byType(Image)),

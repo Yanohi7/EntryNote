@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 String cloudSyncMessage(
   BuildContext context,

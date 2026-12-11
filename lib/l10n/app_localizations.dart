@@ -3075,6 +3075,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Incorrect private password.'**
   String get incorrectPrivateMergePassword;
+
+  /// No description provided for @exportEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Export entry'**
+  String get exportEntry;
+
+  /// No description provided for @exportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Export category'**
+  String get exportCategory;
+
+  /// No description provided for @importCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Import category'**
+  String get importCategory;
+
+  /// No description provided for @exportGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General export'**
+  String get exportGeneral;
+
+  /// No description provided for @importGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General import'**
+  String get importGeneral;
+
+  /// No description provided for @generalImportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all categories, notes and attachments from this archive. Categories with matching names at the same level are merged.'**
+  String get generalImportDescription;
+
+  /// No description provided for @structureImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Structure imported.'**
+  String get structureImported;
+
+  /// No description provided for @importInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importInbox;
+
+  /// No description provided for @importDirectly.
+  ///
+  /// In en, this message translates to:
+  /// **'Import directly'**
+  String get importDirectly;
+
+  /// No description provided for @importIntoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Into “{name}”'**
+  String importIntoCategory(String name);
+
+  /// No description provided for @archiveAlreadyImported.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy was already imported'**
+  String get archiveAlreadyImported;
+
+  /// No description provided for @archiveAlreadyImportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile already received the contents of this file. You can import it again if you want another copy of its notes.'**
+  String get archiveAlreadyImportedMessage;
+
+  /// No description provided for @importAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Import anyway'**
+  String get importAnyway;
+
+  /// No description provided for @confirmRepeatImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm repeat import'**
+  String get confirmRepeatImport;
+
+  /// No description provided for @confirmRepeatImportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import this file again? This will add new copies of its notes. Matching categories will be merged at the chosen destination.'**
+  String get confirmRepeatImportMessage;
+
+  /// No description provided for @invalidStructureFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP is damaged or does not contain an EntryNote structure.'**
+  String get invalidStructureFile;
+
+  /// No description provided for @structureMetadataTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The category and note data in this archive is too large.'**
+  String get structureMetadataTooLarge;
+
+  /// No description provided for @notEnoughTransferSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough free storage for this transfer.'**
+  String get notEnoughTransferSpace;
+
+  /// No description provided for @importCategoryConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Import “{category}” with all its entries and subcategories?'**
+  String importCategoryConfirmation(String category);
+
+  /// No description provided for @categoryImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Category imported.'**
+  String get categoryImported;
+
+  /// No description provided for @invalidCategoryFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP is damaged or is not an EntryNote category archive.'**
+  String get invalidCategoryFile;
+
+  /// No description provided for @categoryFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This archive contains too many files or too much note data.'**
+  String get categoryFileTooLarge;
+
+  /// No description provided for @exportCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Download or send a ZIP with all entries and subcategories.'**
+  String get exportCategoryHint;
+
+  /// No description provided for @shareExportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Send file'**
+  String get shareExportFile;
+
+  /// No description provided for @saveExportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download file'**
+  String get saveExportFile;
+
+  /// No description provided for @exportFileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved.'**
+  String get exportFileSaved;
+
+  /// No description provided for @copyEntryText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get copyEntryText;
+
+  /// No description provided for @copyEntryTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title, text, lists, checklists and tables.'**
+  String get copyEntryTextHint;
+
+  /// No description provided for @exportEntryFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Export entry file'**
+  String get exportEntryFile;
+
+  /// No description provided for @exportEntryFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Text, photos, audio and other attachments in a .entrynote file.'**
+  String get exportEntryFileHint;
+
+  /// No description provided for @entryTextCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry text copied.'**
+  String get entryTextCopied;
+
+  /// No description provided for @importEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Import entry'**
+  String get importEntry;
+
+  /// No description provided for @entryImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry imported.'**
+  String get entryImported;
+
+  /// No description provided for @entryFilePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for this file'**
+  String get entryFilePassword;
+
+  /// No description provided for @entryFilePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password for the private information in this export.'**
+  String get entryFilePasswordHint;
+
+  /// No description provided for @enterEntryFilePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password set for this file.'**
+  String get enterEntryFilePassword;
+
+  /// No description provided for @invalidEntryFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is damaged or has an unsupported format.'**
+  String get invalidEntryFile;
+
+  /// No description provided for @entryFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry file can contain up to 512 MB of data.'**
+  String get entryFileTooLarge;
+
+  /// No description provided for @entryAttachmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'An attachment is missing. Restore it before exporting.'**
+  String get entryAttachmentMissing;
+
+  /// No description provided for @entryTransferFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the operation. Please try again.'**
+  String get entryTransferFailed;
+
+  /// No description provided for @importEntryConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}\nAttachments: {count}\nDirect import places this note in “{category}”.'**
+  String importEntryConfirmation(String title, int count, String category);
 }
 
 class _AppLocalizationsDelegate

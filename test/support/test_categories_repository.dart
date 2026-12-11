@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/category/domain/entities/entry_category.dart';
-import 'package:flutter_application_1/features/category/domain/repositories/categories_repository.dart';
+import 'package:entrynote/features/category/domain/entities/entry_category.dart';
+import 'package:entrynote/features/category/domain/repositories/categories_repository.dart';
 
 class TestCategoriesRepository extends Fake implements CategoriesRepository {
   final categories = <EntryCategory>[

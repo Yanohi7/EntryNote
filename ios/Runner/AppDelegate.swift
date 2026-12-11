@@ -16,6 +16,7 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EntryNotePrivacy") {
+      EntryFileReceiver.shared.register(registrar.messenger())
       Self.registerPrivateCrypto(registrar.messenger())
       let channel = FlutterMethodChannel(name: "entries/privacy", binaryMessenger: registrar.messenger())
       channel.setMethodCallHandler { call, result in

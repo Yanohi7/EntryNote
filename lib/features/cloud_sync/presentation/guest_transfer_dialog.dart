@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 import '../../../core/security/private_content_store.dart';
 import 'cloud_sync_controller.dart';
@@ -144,16 +144,34 @@ Future<String?> showWorkspacePrivatePassword(
   builder: (_) => _WorkspacePrivatePasswordDialog(title: title),
 ))?.password;
 
+Future<({String? password, bool useDevice})?> showEntryTransferPassword(
+  BuildContext context, {
+  required String title,
+  bool creating = false,
+  bool allowDevice = false,
+  String? description,
+}) => showDialog<({String? password, bool useDevice})>(
+  context: context,
+  builder: (_) => _WorkspacePrivatePasswordDialog(
+    title: title,
+    creating: creating,
+    allowDevice: allowDevice,
+    description: description,
+  ),
+);
+
 class _WorkspacePrivatePasswordDialog extends StatefulWidget {
   const _WorkspacePrivatePasswordDialog({
     required this.title,
     this.creating = false,
     this.allowDevice = false,
+    this.description,
   });
 
   final String title;
   final bool creating;
   final bool allowDevice;
+  final String? description;
 
   @override
   State<_WorkspacePrivatePasswordDialog> createState() =>
@@ -217,9 +235,9 @@ class _WorkspacePrivatePasswordDialogState
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.creating) ...[
+          if (widget.creating || widget.description != null) ...[
             Text(
-              l10n.privatePasswordKeepSafe,
+              widget.description ?? l10n.privatePasswordKeepSafe,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),

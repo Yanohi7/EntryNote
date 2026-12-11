@@ -1,14 +1,14 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/database/database_helper.dart';
-import 'package:flutter_application_1/features/profile/data/profile_store.dart';
-import 'package:flutter_application_1/features/profile/presentation/pages/profile_page.dart';
-import 'package:flutter_application_1/features/profile/presentation/widgets/profile_photo_crop.dart';
+import 'package:entrynote/core/database/database_helper.dart';
+import 'package:entrynote/features/profile/data/profile_store.dart';
+import 'package:entrynote/features/profile/presentation/pages/profile_page.dart';
+import 'package:entrynote/features/profile/presentation/widgets/profile_photo_crop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 

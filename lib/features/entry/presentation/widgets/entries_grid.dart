@@ -1,6 +1,6 @@
 // Lay out entry cards in a responsive sliver grid inside the main scroll view
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 

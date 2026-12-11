@@ -1,11 +1,11 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/core/presentation/app_preferences.dart';
-import 'package:flutter_application_1/core/theme/app_theme.dart';
-import 'package:flutter_application_1/core/theme/app_palette.dart';
-import 'package:flutter_application_1/features/settings/presentation/pages/settings_page.dart';
-import 'package:flutter_application_1/features/premium/presentation/pages/premium_page.dart';
+import 'package:entrynote/core/presentation/app_preferences.dart';
+import 'package:entrynote/core/theme/app_theme.dart';
+import 'package:entrynote/core/theme/app_palette.dart';
+import 'package:entrynote/features/settings/presentation/pages/settings_page.dart';
+import 'package:entrynote/features/premium/presentation/pages/premium_page.dart';
 
 import '../../support/test_preferences_storage.dart';
 
@@ -81,8 +81,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PremiumDialog), findsOneWidget);
       expect(preferences.palette.id, 'sage');
-      expect(find.text('Start Premium preview'), findsOneWidget);
-      expect(find.text('Activate Premium'), findsNothing);
+      expect(preferences.isPremium, isFalse);
       expect(tester.takeException(), isNull);
     },
   );

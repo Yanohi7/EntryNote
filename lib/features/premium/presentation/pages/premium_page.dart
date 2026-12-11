@@ -1,5 +1,5 @@
-import 'package:flutter_application_1/core/presentation/palette_labels.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/core/presentation/palette_labels.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';

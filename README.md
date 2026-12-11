@@ -64,7 +64,7 @@ EntryNote groups code by feature and separates UI state, domain operations, and 
 | Encrypted private blocks | [`PrivateContentStore`](lib/core/security/private_content_store.dart) |
 | Google sign-in, guest transfer, and snapshot reconciliation | [`lib/features/cloud_sync`](lib/features/cloud_sync) |
 
-The [`lab12-patterns` branch](https://github.com/Yanohi7/flutter_application_1/tree/lab12-patterns) includes a Strategy-pattern refactor for entry sorting.
+The [`lab12-patterns` branch](https://github.com/Yanohi7/EntryNote/tree/lab12-patterns) includes a Strategy-pattern refactor for entry sorting.
 
 ## Integrations and checks
 

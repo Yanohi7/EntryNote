@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_application_1/features/entry/domain/entities/entry.dart';
-import 'package:flutter_application_1/features/entry/domain/repositories/entries_repository.dart';
+import 'package:entrynote/features/entry/domain/entities/entry.dart';
+import 'package:entrynote/features/entry/domain/repositories/entries_repository.dart';
 
 /// A widget-test repository that controls delays and failures.
 class TestEntriesRepository implements EntriesRepository {

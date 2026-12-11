@@ -1,5 +1,5 @@
 // Encode structured blocks compatibly and render them inside the note document.
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 import 'dart:convert';
 import 'dart:math' as math;
@@ -170,6 +170,85 @@ String entryPlainText(String content) {
       parts.extras.tables.isNotEmpty ||
       parts.extras.lists.isNotEmpty;
   return hasExtras ? parts.text.trim() : content;
+}
+
+/// Render the complete document as portable text, retaining block order.
+String entryClipboardText(String content) {
+  final output = <String>[];
+  for (final block in entryContentBlocks(content)) {
+    if (!block.structured) {
+      output.add(block.content);
+      continue;
+    }
+    final extras = _readContent(block.content).extras;
+    for (final checklist in extras.checklists) {
+      if (checklist.title.isNotEmpty) output.add(checklist.title);
+      output.addAll([
+        for (final item in checklist.items)
+          '${item.checked ? '[x]' : '[ ]'} ${item.text}',
+      ]);
+    }
+    for (final list in extras.lists) {
+      if (list.title.isNotEmpty) output.add(list.title);
+      output.addAll([
+        for (final (index, text) in list.items.indexed)
+          '${_entryListMarker(list.marker, index)} $text',
+      ]);
+    }
+    for (final table in extras.tables) {
+      if (table.title.isNotEmpty) output.add(table.title);
+      String cell(String value) =>
+          value.replaceAll('|', '¦').replaceAll(RegExp(r'[\r\n]+'), ' / ');
+      output.addAll([
+        for (final (index, row) in table.rows.indexed) ...[
+          '| ${row.map(cell).join(' | ')} |',
+          if (index == 0) '| ${List.filled(row.length, '---').join(' | ')} |',
+        ],
+      ]);
+    }
+    output.add('');
+  }
+  return output.join('\n').trim();
+}
+
+String _entryListMarker(String style, int index) {
+  if (style == 'number') return '${index + 1}.';
+  if (style == 'lower' || style == 'upper') {
+    var number = index + 1;
+    var label = '';
+    while (number > 0) {
+      number--;
+      label = String.fromCharCode(97 + number % 26) + label;
+      number ~/= 26;
+    }
+    return '${style == 'upper' ? label.toUpperCase() : label}.';
+  }
+  if (style == 'roman') {
+    var number = index + 1;
+    var label = '';
+    for (final pair in [
+      (1000, 'M'),
+      (900, 'CM'),
+      (500, 'D'),
+      (400, 'CD'),
+      (100, 'C'),
+      (90, 'XC'),
+      (50, 'L'),
+      (40, 'XL'),
+      (10, 'X'),
+      (9, 'IX'),
+      (5, 'V'),
+      (4, 'IV'),
+      (1, 'I'),
+    ]) {
+      while (number >= pair.$1) {
+        label += pair.$2;
+        number -= pair.$1;
+      }
+    }
+    return '$label.';
+  }
+  return {'dash': '–', 'square': '▪', 'none': ''}[style] ?? '•';
 }
 
 class EntryContentBlock {
@@ -700,45 +779,6 @@ class _EntryExtrasState extends State<EntryExtras> {
     'roman': 'I. ${AppLocalizations.of(context)!.romanNumerals}',
     'none': AppLocalizations.of(context)!.noMarkers,
   };
-  String _marker(String style, int index) {
-    if (style == 'number') return '${index + 1}.';
-    if (style == 'lower' || style == 'upper') {
-      var number = index + 1;
-      var label = '';
-      while (number > 0) {
-        number--;
-        label = String.fromCharCode(97 + number % 26) + label;
-        number ~/= 26;
-      }
-      return '${style == 'upper' ? label.toUpperCase() : label}.';
-    }
-    if (style == 'roman') {
-      var number = index + 1;
-      var label = '';
-      for (final pair in [
-        (1000, 'M'),
-        (900, 'CM'),
-        (500, 'D'),
-        (400, 'CD'),
-        (100, 'C'),
-        (90, 'XC'),
-        (50, 'L'),
-        (40, 'XL'),
-        (10, 'X'),
-        (9, 'IX'),
-        (5, 'V'),
-        (4, 'IV'),
-        (1, 'I'),
-      ]) {
-        while (number >= pair.$1) {
-          label += pair.$2;
-          number -= pair.$1;
-        }
-      }
-      return '$label.';
-    }
-    return {'dash': '–', 'square': '▪', 'none': ''}[style] ?? '•';
-  }
 
   Widget _list(int index) {
     final list = _extras.lists[index];
@@ -789,7 +829,7 @@ class _EntryExtrasState extends State<EntryExtras> {
                 if (list.marker != 'none')
                   Padding(
                     padding: const EdgeInsets.only(right: 12, top: 4),
-                    child: Text(_marker(list.marker, item)),
+                    child: Text(_entryListMarker(list.marker, item)),
                   ),
                 Expanded(
                   child: _field(

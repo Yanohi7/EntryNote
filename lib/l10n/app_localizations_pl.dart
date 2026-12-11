@@ -1667,4 +1667,149 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get incorrectPrivateMergePassword => 'Nieprawidłowe hasło prywatne.';
+
+  @override
+  String get exportEntry => 'Eksportuj wpis';
+
+  @override
+  String get exportCategory => 'Eksportuj kategorię';
+
+  @override
+  String get importCategory => 'Importuj kategorię';
+
+  @override
+  String get exportGeneral => 'Eksport całości';
+
+  @override
+  String get importGeneral => 'Import całości';
+
+  @override
+  String get generalImportDescription =>
+      'Dodać wszystkie kategorie, notatki i załączniki z archiwum? Kategorie o tej samej nazwie na tym samym poziomie zostaną scalone.';
+
+  @override
+  String get structureImported => 'Zaimportowano strukturę.';
+
+  @override
+  String get importInbox => 'Import';
+
+  @override
+  String get importDirectly => 'Importuj bezpośrednio';
+
+  @override
+  String importIntoCategory(String name) {
+    return 'Do „$name”';
+  }
+
+  @override
+  String get archiveAlreadyImported => 'Ta kopia została już zaimportowana';
+
+  @override
+  String get archiveAlreadyImportedMessage =>
+      'Zawartość tego pliku została już zaimportowana do tego profilu. Możesz zaimportować ją ponownie, jeśli chcesz uzyskać kolejne kopie notatek.';
+
+  @override
+  String get importAnyway => 'Importuj mimo to';
+
+  @override
+  String get confirmRepeatImport => 'Potwierdź ponowny import';
+
+  @override
+  String get confirmRepeatImportMessage =>
+      'Zaimportować ten plik jeszcze raz? Zostaną dodane kolejne kopie notatek. Pasujące kategorie w wybranym miejscu zostaną scalone.';
+
+  @override
+  String get invalidStructureFile =>
+      'Ten ZIP jest uszkodzony lub nie zawiera struktury EntryNote.';
+
+  @override
+  String get structureMetadataTooLarge =>
+      'Dane kategorii i notatek w tym archiwum są zbyt duże.';
+
+  @override
+  String get notEnoughTransferSpace =>
+      'Brakuje wolnego miejsca na przeniesienie danych.';
+
+  @override
+  String importCategoryConfirmation(String category) {
+    return 'Zaimportować „$category” ze wszystkimi wpisami i podkategoriami?';
+  }
+
+  @override
+  String get categoryImported => 'Kategoria została zaimportowana.';
+
+  @override
+  String get invalidCategoryFile =>
+      'Ten plik ZIP jest uszkodzony lub nie jest archiwum kategorii EntryNote.';
+
+  @override
+  String get categoryFileTooLarge =>
+      'Archiwum zawiera zbyt wiele plików lub danych notatek.';
+
+  @override
+  String get exportCategoryHint =>
+      'Pobierz lub wyślij archiwum ZIP ze wszystkimi wpisami i podkategoriami.';
+
+  @override
+  String get shareExportFile => 'Wyślij plik';
+
+  @override
+  String get saveExportFile => 'Pobierz plik';
+
+  @override
+  String get exportFileSaved => 'Plik został zapisany.';
+
+  @override
+  String get copyEntryText => 'Kopiuj tekst';
+
+  @override
+  String get copyEntryTextHint =>
+      'Tytuł, tekst, listy, listy kontrolne i tabele.';
+
+  @override
+  String get exportEntryFile => 'Eksportuj plik wpisu';
+
+  @override
+  String get exportEntryFileHint =>
+      'Tekst, zdjęcia, dźwięk i inne załączniki w pliku .entrynote.';
+
+  @override
+  String get entryTextCopied => 'Skopiowano tekst wpisu.';
+
+  @override
+  String get importEntry => 'Importuj wpis';
+
+  @override
+  String get entryImported => 'Zaimportowano wpis.';
+
+  @override
+  String get entryFilePassword => 'Hasło do tego pliku';
+
+  @override
+  String get entryFilePasswordHint =>
+      'Ustaw hasło do prywatnych informacji w tym eksporcie.';
+
+  @override
+  String get enterEntryFilePassword =>
+      'Wprowadź hasło ustawione dla tego pliku.';
+
+  @override
+  String get invalidEntryFile =>
+      'Ten plik jest uszkodzony lub ma nieobsługiwany format.';
+
+  @override
+  String get entryFileTooLarge => 'Plik wpisu może zawierać do 512 MB danych.';
+
+  @override
+  String get entryAttachmentMissing =>
+      'Brakuje załącznika. Przywróć go przed eksportem.';
+
+  @override
+  String get entryTransferFailed =>
+      'Nie udało się ukończyć operacji. Spróbuj ponownie.';
+
+  @override
+  String importEntryConfirmation(String title, int count, String category) {
+    return '$title\nZałączniki: $count\nImport bezpośredni doda notatkę do „$category”.';
+  }
 }

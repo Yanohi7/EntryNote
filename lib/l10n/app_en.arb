@@ -578,5 +578,67 @@
         "type": "int"
       }
     }
+  },
+  "exportEntry": "Export entry",
+  "exportCategory": "Export category",
+  "importCategory": "Import category",
+  "exportGeneral": "General export",
+  "importGeneral": "General import",
+  "generalImportDescription": "Add all categories, notes and attachments from this archive. Categories with matching names at the same level are merged.",
+  "structureImported": "Structure imported.",
+  "importInbox": "Import",
+  "importDirectly": "Import directly",
+  "importIntoCategory": "Into “{name}”",
+  "archiveAlreadyImported": "This copy was already imported",
+  "archiveAlreadyImportedMessage": "This profile already received the contents of this file. You can import it again if you want another copy of its notes.",
+  "importAnyway": "Import anyway",
+  "confirmRepeatImport": "Confirm repeat import",
+  "confirmRepeatImportMessage": "Import this file again? This will add new copies of its notes. Matching categories will be merged at the chosen destination.",
+  "invalidStructureFile": "This ZIP is damaged or does not contain an EntryNote structure.",
+  "structureMetadataTooLarge": "The category and note data in this archive is too large.",
+  "notEnoughTransferSpace": "There is not enough free storage for this transfer.",
+  "@importIntoCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importCategoryConfirmation": "Import “{category}” with all its entries and subcategories?",
+  "categoryImported": "Category imported.",
+  "invalidCategoryFile": "This ZIP is damaged or is not an EntryNote category archive.",
+  "categoryFileTooLarge": "This archive contains too many files or too much note data.",
+  "@importCategoryConfirmation": {"placeholders": {"category": {"type": "String"}}},
+  "exportCategoryHint": "Download or send a ZIP with all entries and subcategories.",
+  "shareExportFile": "Send file",
+  "saveExportFile": "Download file",
+  "exportFileSaved": "File saved.",
+  "copyEntryText": "Copy text",
+  "copyEntryTextHint": "Title, text, lists, checklists and tables.",
+  "exportEntryFile": "Export entry file",
+  "exportEntryFileHint": "Text, photos, audio and other attachments in a .entrynote file.",
+  "entryTextCopied": "Entry text copied.",
+  "importEntry": "Import entry",
+  "entryImported": "Entry imported.",
+  "entryFilePassword": "Password for this file",
+  "entryFilePasswordHint": "Set a password for the private information in this export.",
+  "enterEntryFilePassword": "Enter the password set for this file.",
+  "invalidEntryFile": "This file is damaged or has an unsupported format.",
+  "entryFileTooLarge": "The entry file can contain up to 512 MB of data.",
+  "entryAttachmentMissing": "An attachment is missing. Restore it before exporting.",
+  "entryTransferFailed": "Could not complete the operation. Please try again.",
+  "importEntryConfirmation": "{title}\nAttachments: {count}\nDirect import places this note in “{category}”.",
+  "@importEntryConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
   }
 }

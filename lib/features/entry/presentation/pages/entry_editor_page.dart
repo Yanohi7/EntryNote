@@ -1,5 +1,5 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/category/presentation/category_display_name.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
+import 'package:entrynote/features/category/presentation/category_display_name.dart';
 
 import '../../../category/presentation/pages/category_create_page.dart';
 
@@ -809,10 +809,10 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
   }
 
   Future<void> _openActions() async {
-    final original = _original;
-    if (original != null && !_isPreparingSave) {
-      await widget.onActions?.call(original);
-    }
+    if (_original == null || _isPreparingSave) return;
+    if (_isDirty && !await _save()) return;
+    if (!mounted) return;
+    await widget.onActions?.call(_original!);
   }
 
   Future<void> _changeMark(Entry entry, {required bool favorite}) async {

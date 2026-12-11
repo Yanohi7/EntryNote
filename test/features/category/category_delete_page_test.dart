@@ -1,17 +1,17 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/category/domain/entities/entry_category.dart';
-import 'package:flutter_application_1/features/category/domain/repositories/categories_repository.dart';
-import 'package:flutter_application_1/features/category/domain/results/category_deletion_summary.dart';
-import 'package:flutter_application_1/features/category/domain/usecases/create_category.dart';
-import 'package:flutter_application_1/features/category/domain/usecases/delete_category.dart';
-import 'package:flutter_application_1/features/category/domain/usecases/get_categories.dart';
-import 'package:flutter_application_1/features/category/domain/usecases/get_category_deletion_summary.dart';
-import 'package:flutter_application_1/features/category/domain/usecases/update_category.dart';
-import 'package:flutter_application_1/features/category/presentation/cubit/category_cubit.dart';
-import 'package:flutter_application_1/features/category/presentation/pages/category_delete_page.dart';
+import 'package:entrynote/features/category/domain/entities/entry_category.dart';
+import 'package:entrynote/features/category/domain/repositories/categories_repository.dart';
+import 'package:entrynote/features/category/domain/results/category_deletion_summary.dart';
+import 'package:entrynote/features/category/domain/usecases/create_category.dart';
+import 'package:entrynote/features/category/domain/usecases/delete_category.dart';
+import 'package:entrynote/features/category/domain/usecases/get_categories.dart';
+import 'package:entrynote/features/category/domain/usecases/get_category_deletion_summary.dart';
+import 'package:entrynote/features/category/domain/usecases/update_category.dart';
+import 'package:entrynote/features/category/presentation/cubit/category_cubit.dart';
+import 'package:entrynote/features/category/presentation/pages/category_delete_page.dart';
 
 class _Repository extends Fake implements CategoriesRepository {
   bool failSummary = false;

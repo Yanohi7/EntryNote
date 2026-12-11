@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_application_1/features/entry/domain/entities/media_attachment.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_photo_gallery.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/features/entry/domain/entities/media_attachment.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_photo_gallery.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

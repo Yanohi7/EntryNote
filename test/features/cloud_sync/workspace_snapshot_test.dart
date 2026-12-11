@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:flutter_application_1/core/database/database_helper.dart';
-import 'package:flutter_application_1/features/cloud_sync/data/local_workspace_snapshot.dart';
-import 'package:flutter_application_1/features/entry/data/datasources/entry_local_datasource.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_formatted_content.dart';
-import 'package:flutter_application_1/features/profile/data/profile_store.dart';
+import 'package:entrynote/core/database/database_helper.dart';
+import 'package:entrynote/features/cloud_sync/data/local_workspace_snapshot.dart';
+import 'package:entrynote/features/entry/data/datasources/entry_local_datasource.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_formatted_content.dart';
+import 'package:entrynote/features/profile/data/profile_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 
 final _guestCategoryName = RegExp(
   r'^(?:Entries from this device|Записи з цього пристрою|Entradas de este dispositivo|Einträge von diesem Gerät|Wpisy z tego urządzenia)( [1-9][0-9]*)?$',

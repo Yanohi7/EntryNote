@@ -15,10 +15,18 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     private val deviceRecovery = PrivateDeviceRecovery(this)
     private val attachmentPicker = EntryAttachmentPicker(this)
+    private val entryFiles = EntryFileIntents(this)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        entryFiles.receive(intent)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         attachmentPicker.register(flutterEngine.dartExecutor.binaryMessenger)
+        entryFiles.register(flutterEngine.dartExecutor.binaryMessenger)
+        entryFiles.receive(intent)
         PrivatePasswordDerivation.register(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "entries/admob_config")
             .setMethodCallHandler { call, result ->

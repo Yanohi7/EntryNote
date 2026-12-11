@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_application_1/core/database/database_helper.dart';
-import 'package:flutter_application_1/core/security/private_content_store.dart';
-import 'package:flutter_application_1/main.dart' as app;
+import 'package:entrynote/core/database/database_helper.dart';
+import 'package:entrynote/core/security/private_content_store.dart';
+import 'package:entrynote/main.dart' as app;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 

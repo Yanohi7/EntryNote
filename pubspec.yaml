@@ -1,5 +1,5 @@
-name: flutter_application_1
-description: "A new Flutter project."
+name: entrynote
+description: "EntryNote is a Flutter app for organizing notes and attachments."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -65,6 +65,8 @@ dependencies:
   flutter_video_thumbnail_plus: ^1.0.7
   googleapis_auth: ^2.3.7
   purchases_flutter: ^11.0.2
+  archive: ^4.7.1
+  share_plus: ^13.3.1
 
 # Keep the official DPAPI implementation without the unused legacy ATL migration plugin
 dependency_overrides:

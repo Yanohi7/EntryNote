@@ -1,10 +1,10 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/category/domain/entities/entry_category.dart';
-import 'package:flutter_application_1/features/category/presentation/widgets/category_picker.dart';
-import 'package:flutter_application_1/features/category/presentation/widgets/category_chip_row.dart';
+import 'package:entrynote/features/category/domain/entities/entry_category.dart';
+import 'package:entrynote/features/category/presentation/widgets/category_picker.dart';
+import 'package:entrynote/features/category/presentation/widgets/category_chip_row.dart';
 
 const categories = [
   EntryCategory(id: 1, name: 'Work'),

@@ -1,11 +1,15 @@
-import 'package:flutter_application_1/core/presentation/palette_labels.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/core/presentation/palette_labels.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ads/mobile_ads_service.dart';
 import '../../../../core/presentation/app_preferences.dart';
 import '../../../../core/presentation/widgets/app_ui.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../category/presentation/cubit/category_cubit.dart';
+import '../../../entry/presentation/cubit/entry_cubit.dart';
+import '../../../entry/presentation/entry_transfer.dart';
 import '../../../entry/presentation/pages/private_content_page.dart';
 import '../../../premium/presentation/pages/premium_page.dart';
 import '../../../../core/presentation/widgets/wallpaper.dart';
@@ -66,6 +70,19 @@ class SettingsPage extends StatelessWidget {
         language != _preferences.language) {
       await _save(context, () => _preferences.setLanguage(language));
     }
+  }
+
+  Future<void> _importStructure(BuildContext context) async {
+    if (!await EntryTransfer.importStructure(context) || !context.mounted)
+      return;
+    await Future.wait([
+      context.read<CategoryCubit>().loadCategories(),
+      context.read<EntryCubit>().loadEntries(),
+    ]);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.structureImported)),
+    );
   }
 
   @override
@@ -211,6 +228,29 @@ class SettingsPage extends StatelessWidget {
                   const SizedBox(height: 28),
                   ReadablePanel(
                     child: BackgroundSettings(preferences: _preferences),
+                  ),
+                  const SizedBox(height: 28),
+                  ReadablePanel(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.file_upload_outlined),
+                          title: Text(
+                            AppLocalizations.of(context)!.exportGeneral,
+                          ),
+                          onTap: () => EntryTransfer.exportStructure(context),
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.file_download_outlined),
+                          title: Text(
+                            AppLocalizations.of(context)!.importGeneral,
+                          ),
+                          onTap: () => _importStructure(context),
+                        ),
+                      ],
+                    ),
                   ),
                   ListenableBuilder(
                     listenable: entriesAds,

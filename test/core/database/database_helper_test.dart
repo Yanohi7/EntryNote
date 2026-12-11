@@ -1,4 +1,4 @@
-import 'package:flutter_application_1/core/database/database_helper.dart';
+import 'package:entrynote/core/database/database_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -33,6 +33,11 @@ void main() {
         'categories',
         'entries',
         'media_attachments',
+        'guest_transfer',
+        'private_workspace_keys',
+        'entry_import_receipts',
+        'entry_import_inboxes',
+        'entry_import_staging',
       ]),
     );
     expect(await helper.ensureDefaultCategory(), defaultId);

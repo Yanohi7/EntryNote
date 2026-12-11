@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/theme/app_palette.dart';
-import 'package:flutter_application_1/core/theme/app_theme.dart';
+import 'package:entrynote/core/theme/app_palette.dart';
+import 'package:entrynote/core/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

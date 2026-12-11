@@ -1,7 +1,7 @@
 // Display an expandable category tree with create, rename, move and delete actions
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/category/presentation/category_display_name.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
+import 'package:entrynote/features/category/presentation/category_display_name.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,6 +12,8 @@ import '../cubit/category_state.dart';
 import 'category_create_page.dart';
 import 'category_delete_page.dart';
 import '../widgets/category_actions.dart';
+
+enum _CategoryMenuAction { edit, export, delete }
 
 Future<void> openCategoryManagementPage(BuildContext context) =>
     Navigator.of(context).push<void>(
@@ -174,23 +176,37 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                                       ? null
                                       : () => _form(parentId: row.$1.id),
                                 ),
-                                PopupMenuButton<String>(
+                                PopupMenuButton<_CategoryMenuAction>(
                                   enabled: !state.isSaving,
                                   icon: const Icon(Icons.more_vert, size: 19),
-                                  onSelected: (value) => value == 'edit'
-                                      ? _form(category: row.$1)
-                                      : _delete(row.$1),
+                                  onSelected: (value) => switch (value) {
+                                    _CategoryMenuAction.edit => _form(
+                                      category: row.$1,
+                                    ),
+                                    _CategoryMenuAction.export =>
+                                      CategoryActions.export(context, row.$1),
+                                    _CategoryMenuAction.delete => _delete(
+                                      row.$1,
+                                    ),
+                                  },
                                   itemBuilder: (_) => [
                                     PopupMenuItem(
-                                      value: 'edit',
+                                      value: _CategoryMenuAction.edit,
                                       child: Text(
                                         AppLocalizations.of(context)!
                                             .renameMove,
                                       ),
                                     ),
+                                    PopupMenuItem(
+                                      value: _CategoryMenuAction.export,
+                                      child: Text(
+                                        AppLocalizations.of(context)!
+                                            .exportCategory,
+                                      ),
+                                    ),
                                     if (!row.$1.isDefault)
                                       PopupMenuItem(
-                                        value: 'delete',
+                                        value: _CategoryMenuAction.delete,
                                         child: Text(
                                           AppLocalizations.of(context)!.delete,
                                         ),

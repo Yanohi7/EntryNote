@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/app/app.dart';
-import 'package:flutter_application_1/features/entry/presentation/pages/notifiers.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_card.dart';
-import 'package:flutter_application_1/features/category/domain/entities/entry_category.dart';
-import 'package:flutter_application_1/features/category/domain/repositories/categories_repository.dart';
-import 'package:flutter_application_1/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:entrynote/app/app.dart';
+import 'package:entrynote/features/entry/presentation/pages/notifiers.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_card.dart';
+import 'package:entrynote/features/category/domain/entities/entry_category.dart';
+import 'package:entrynote/features/category/domain/repositories/categories_repository.dart';
+import 'package:entrynote/features/onboarding/domain/repositories/onboarding_repository.dart';
 
-import 'package:flutter_application_1/core/presentation/app_preferences.dart';
-import 'package:flutter_application_1/features/settings/presentation/pages/background_preview_page.dart';
+import 'package:entrynote/core/presentation/app_preferences.dart';
+import 'package:entrynote/features/settings/presentation/pages/background_preview_page.dart';
 
 import 'support/test_entries_repository.dart';
 
@@ -60,6 +60,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(ListTile, entry), findsOneWidget);
       expect(find.widgetWithText(ListTile, category), findsOneWidget);
+      final importCategory = switch (code) {
+        'uk' => 'Імпортувати категорію',
+        'es' => 'Importar categoría',
+        'de' => 'Kategorie importieren',
+        'pl' => 'Importuj kategorię',
+        _ => 'Import category',
+      };
+      expect(find.widgetWithText(ListTile, importCategory), findsOneWidget);
       final sheet = tester.element(find.widgetWithText(ListTile, entry));
       Navigator.of(sheet).pop();
       await tester.pumpAndSettle();

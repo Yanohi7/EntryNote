@@ -1,8 +1,8 @@
 // Select a category from a searchable expandable tree and distinguish cancellation from top level
 import 'dart:math' as math;
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/category/presentation/category_display_name.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
+import 'package:entrynote/features/category/presentation/category_display_name.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 

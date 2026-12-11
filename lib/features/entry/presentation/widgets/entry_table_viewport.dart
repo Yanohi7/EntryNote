@@ -1,6 +1,6 @@
 // Provide horizontal navigation and independent display zoom for each entry table
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 

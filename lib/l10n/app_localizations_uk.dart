@@ -1667,4 +1667,148 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get incorrectPrivateMergePassword => 'Неправильний приватний пароль.';
+
+  @override
+  String get exportEntry => 'Експортувати запис';
+
+  @override
+  String get exportCategory => 'Експортувати категорію';
+
+  @override
+  String get importCategory => 'Імпортувати категорію';
+
+  @override
+  String get exportGeneral => 'Загальний експорт';
+
+  @override
+  String get importGeneral => 'Загальний імпорт';
+
+  @override
+  String get generalImportDescription =>
+      'Додати всі категорії, записи й вкладення з архіву? Однойменні категорії на одному рівні буде об’єднано.';
+
+  @override
+  String get structureImported => 'Структуру імпортовано.';
+
+  @override
+  String get importInbox => 'Імпорт';
+
+  @override
+  String get importDirectly => 'Імпортувати напряму';
+
+  @override
+  String importIntoCategory(String name) {
+    return 'У категорію «$name»';
+  }
+
+  @override
+  String get archiveAlreadyImported => 'Цю копію вже імпортовано';
+
+  @override
+  String get archiveAlreadyImportedMessage =>
+      'У цьому профілі вже є результат імпорту цього файла. Можеш імпортувати його знову, якщо потрібні додаткові копії записів.';
+
+  @override
+  String get importAnyway => 'Імпортувати все одно';
+
+  @override
+  String get confirmRepeatImport => 'Підтвердь повторний імпорт';
+
+  @override
+  String get confirmRepeatImportMessage =>
+      'Імпортувати цей файл ще раз? Буде додано нові копії записів. Однойменні категорії за вибраним місцем призначення буде об’єднано.';
+
+  @override
+  String get invalidStructureFile =>
+      'Цей ZIP пошкоджено або він не містить структури EntryNote.';
+
+  @override
+  String get structureMetadataTooLarge =>
+      'Дані категорій і записів у цьому архіві завеликі.';
+
+  @override
+  String get notEnoughTransferSpace => 'Бракує вільного місця для перенесення.';
+
+  @override
+  String importCategoryConfirmation(String category) {
+    return 'Імпортувати «$category» з усіма записами й підкатегоріями?';
+  }
+
+  @override
+  String get categoryImported => 'Категорію імпортовано.';
+
+  @override
+  String get invalidCategoryFile =>
+      'Цей ZIP пошкоджено або він не є архівом категорії EntryNote.';
+
+  @override
+  String get categoryFileTooLarge =>
+      'В архіві забагато файлів або даних записів.';
+
+  @override
+  String get exportCategoryHint =>
+      'Завантажте або надішліть ZIP-архів з усіма записами й підкатегоріями.';
+
+  @override
+  String get shareExportFile => 'Надіслати файл';
+
+  @override
+  String get saveExportFile => 'Завантажити файл';
+
+  @override
+  String get exportFileSaved => 'Файл збережено.';
+
+  @override
+  String get copyEntryText => 'Скопіювати текст';
+
+  @override
+  String get copyEntryTextHint =>
+      'Заголовок, текст, списки, чеклісти й таблиці.';
+
+  @override
+  String get exportEntryFile => 'Експортувати файл запису';
+
+  @override
+  String get exportEntryFileHint =>
+      'Текст, фото, аудіо й інші вкладення у файлі .entrynote.';
+
+  @override
+  String get entryTextCopied => 'Текст запису скопійовано.';
+
+  @override
+  String get importEntry => 'Імпортувати запис';
+
+  @override
+  String get entryImported => 'Запис імпортовано.';
+
+  @override
+  String get entryFilePassword => 'Пароль для цього файла';
+
+  @override
+  String get entryFilePasswordHint =>
+      'Задайте пароль для приватної інформації в цьому експорті.';
+
+  @override
+  String get enterEntryFilePassword =>
+      'Введіть пароль, заданий для цього файлу.';
+
+  @override
+  String get invalidEntryFile =>
+      'Файл пошкоджений або має непідтримуваний формат.';
+
+  @override
+  String get entryFileTooLarge => 'Файл запису може містити до 512 МБ даних.';
+
+  @override
+  String get entryAttachmentMissing =>
+      'Одне з вкладень відсутнє. Відновіть його перед експортом.';
+
+  @override
+  String get entryTransferFailed =>
+      'Не вдалося завершити операцію. Спробуйте ще раз.';
+
+  @override
+  String importEntryConfirmation(String title, int count, String category) {
+    return '$title\nВкладень: $count\nПрямий імпорт додасть запис до категорії «$category».';
+  }
 }

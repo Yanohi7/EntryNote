@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/core/presentation/app_preferences.dart';
-import 'package:flutter_application_1/core/theme/app_palette.dart';
+import 'package:entrynote/core/presentation/app_preferences.dart';
+import 'package:entrynote/core/theme/app_palette.dart';
 
 import '../../support/test_preferences_storage.dart';
 

@@ -1,6 +1,6 @@
 // Collect temporary sort and filter choices and return them only when the user applies them
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/presentation/widgets/app_ui.dart';

@@ -3,7 +3,9 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/database/database_helper.dart';
+import '../../domain/entities/entry.dart';
 import '../../domain/entities/media_attachment.dart';
+import '../entry_transfer_file.dart';
 import 'entry_photo_storage.dart';
 import '../model/entry_model.dart';
 
@@ -19,6 +21,7 @@ abstract class EntryLocalDataSource {
 }
 
 class EntryLocalDataSourceImpl implements EntryLocalDataSource {
+  static final _activeStructureImports = <String>{};
   final DatabaseHelper
   dbHelper; // Receive the dependency through the constructor
   EntryLocalDataSourceImpl(this.dbHelper);
@@ -97,14 +100,231 @@ class EntryLocalDataSourceImpl implements EntryLocalDataSource {
     final userId = await dbHelper.workspaceUserId();
     return db.transaction((txn) async {
       await _requireCategory(txn, entry.categoryId, userId);
-      final id = await txn.insert('entries', entry.toMap());
-      if (entry.attachments.isNotEmpty) {
-        final batch = txn.batch();
-        _upsertAttachments(batch, id, entry.attachments);
-        await batch.commit(noResult: true);
-      }
-      return id;
+      return _insertEntry(txn, entry);
     });
+  }
+
+  Future<({int id, String name})?> importInbox() async {
+    final db = await dbHelper.database;
+    return _findImportInbox(db, await dbHelper.workspaceUserId());
+  }
+
+  Future<({int id, String name})?> _findImportInbox(
+    DatabaseExecutor db,
+    int userId,
+  ) async {
+    final rows = await db.rawQuery(
+      '''
+      SELECT categories.id, categories.name
+      FROM entry_import_inboxes JOIN categories
+        ON categories.id = entry_import_inboxes.category_id
+       AND categories.user_id = entry_import_inboxes.user_id
+      WHERE entry_import_inboxes.user_id = ? AND categories.is_deleted = 0
+    ''',
+      [userId],
+    );
+    if (rows.isEmpty) return null;
+    return (id: rows.single['id'] as int, name: rows.single['name'] as String);
+  }
+
+  Future<bool> hasImported(String transferId) async {
+    final db = await dbHelper.database;
+    return _hasImported(db, await dbHelper.workspaceUserId(), transferId);
+  }
+
+  Future<bool> _hasImported(
+    DatabaseExecutor db,
+    int userId,
+    String transferId,
+  ) async => (await db.query(
+    'entry_import_receipts',
+    columns: ['user_id'],
+    where: 'user_id = ? AND transfer_id = ?',
+    whereArgs: [userId, transferId],
+    limit: 1,
+  )).isNotEmpty;
+
+  Future<void> beginStructureImport(String session) async {
+    _activeStructureImports.add(session);
+    try {
+      final db = await dbHelper.database;
+      await db.insert('entry_import_staging', {'session_id': session});
+    } catch (_) {
+      _activeStructureImports.remove(session);
+      rethrow;
+    }
+  }
+
+  Future<void> endStructureImport(
+    String session, {
+    required bool committed,
+  }) async {
+    try {
+      if (!committed) await _discardStructureImports(session: session);
+    } finally {
+      _activeStructureImports.remove(session);
+    }
+  }
+
+  Future<void> discardInterruptedImports() => _discardStructureImports();
+
+  Future<void> _discardStructureImports({String? session}) async {
+    final db = await dbHelper.database;
+    final rows = await db.query(
+      'entry_import_staging',
+      where: session == null ? null : 'session_id = ?',
+      whereArgs: session == null ? null : [session],
+    );
+    for (final row in rows) {
+      final id = row['session_id'] as String;
+      if (session == null && _activeStructureImports.contains(id)) continue;
+      await const EntryPhotoStorage().discardStructureImport(id);
+      await db.delete(
+        'entry_import_staging',
+        where: 'session_id = ?',
+        whereArgs: [id],
+      );
+    }
+  }
+
+  Future<({int? categoryId, Entry? lastEntry})?> importTransfer({
+    required String transferId,
+    required List<TransferCategory> categories,
+    required List<({int? categoryIndex, Entry entry})> entries,
+    required String? inboxName,
+    required bool allowRepeat,
+    String? stagingSession,
+  }) async {
+    final db = await dbHelper.database;
+    final userId = await dbHelper.workspaceUserId();
+    final defaultId =
+        categories.isEmpty && entries.isNotEmpty && inboxName == null
+        ? await dbHelper.ensureDefaultCategory()
+        : null;
+    return db.transaction((txn) async {
+      if (!allowRepeat && await _hasImported(txn, userId, transferId))
+        return null;
+
+      final children = <int?, Map<String, int>>{};
+      final categoryNames = <int, String>{};
+      for (final row in await txn.query(
+        'categories',
+        columns: ['id', 'parent_id', 'name'],
+        where: 'user_id = ? AND is_deleted = 0',
+        whereArgs: [userId],
+        orderBy: 'id',
+      )) {
+        final id = row['id'] as int;
+        final name = row['name'] as String;
+        categoryNames[id] = name;
+        children
+            .putIfAbsent(row['parent_id'] as int?, () => {})
+            .putIfAbsent(name.toLowerCase(), () => id);
+      }
+
+      final now = DateTime.now().toIso8601String();
+      Future<int> addCategory(String name, int? parent) async {
+        final id = await txn.insert('categories', {
+          'user_id': userId,
+          'name': name,
+          'parent_id': parent,
+          'created_at': now,
+          'updated_at': now,
+        });
+        categoryNames[id] = name;
+        children.putIfAbsent(parent, () => {})[name.toLowerCase()] = id;
+        return id;
+      }
+
+      int? inbox;
+      if (inboxName != null) {
+        inbox = (await _findImportInbox(txn, userId))?.id;
+        if (inbox == null) {
+          final existing = children[null] ?? const <String, int>{};
+          inbox = await addCategory(
+            _availableName(inboxName, existing.containsKey),
+            null,
+          );
+          await txn.insert('entry_import_inboxes', {
+            'user_id': userId,
+            'category_id': inbox,
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+      }
+
+      final ids = <int>[];
+      for (final category in categories) {
+        final parentIndex = category.parentIndex;
+        final parent = parentIndex == null ? inbox : ids[parentIndex];
+        final existing = children[parent]?[category.name.toLowerCase()];
+        ids.add(existing ?? await addCategory(category.name, parent));
+      }
+
+      final titles = <int, Set<String>>{};
+      Entry? lastEntry;
+      for (final item in entries) {
+        final index = item.categoryIndex;
+        final categoryId = index == null ? (inbox ?? defaultId)! : ids[index];
+        var used = titles[categoryId];
+        if (used == null) {
+          used =
+              (await txn.query(
+                    'entries',
+                    columns: ['title'],
+                    where: 'category_id = ? AND is_deleted = 0',
+                    whereArgs: [categoryId],
+                  ))
+                  .map((row) => (row['title'] as String? ?? '').toLowerCase())
+                  .toSet();
+          titles[categoryId] = used;
+        }
+        final title = _availableName(item.entry.title ?? '', used.contains);
+        used.add(title.toLowerCase());
+        final entry = item.entry.copyWith(
+          categoryId: categoryId,
+          categoryName: categoryNames[categoryId]!,
+          title: title,
+        );
+        final id = await _insertEntry(txn, EntryModel.fromEntity(entry));
+        lastEntry = entry.copyWith(id: id);
+      }
+      await txn.insert('entry_import_receipts', {
+        'user_id': userId,
+        'transfer_id': transferId,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      if (stagingSession != null) {
+        await txn.delete(
+          'entry_import_staging',
+          where: 'session_id = ?',
+          whereArgs: [stagingSession],
+        );
+      }
+      return (
+        categoryId: inbox ?? ids.firstOrNull ?? defaultId,
+        lastEntry: lastEntry,
+      );
+    });
+  }
+
+  static String _availableName(
+    String original,
+    bool Function(String) contains,
+  ) {
+    var name = original;
+    for (var suffix = 1; contains(name.toLowerCase()); suffix++) {
+      name = original.isEmpty ? '($suffix)' : '$original ($suffix)';
+    }
+    return name;
+  }
+
+  Future<int> _insertEntry(Transaction txn, EntryModel entry) async {
+    final id = await txn.insert('entries', entry.toMap());
+    if (entry.attachments.isNotEmpty) {
+      final batch = txn.batch();
+      _upsertAttachments(batch, id, entry.attachments);
+      await batch.commit(noResult: true);
+    }
+    return id;
   }
 
   @override

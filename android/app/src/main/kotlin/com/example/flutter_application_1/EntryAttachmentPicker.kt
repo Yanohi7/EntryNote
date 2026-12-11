@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
+import android.os.StatFs
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,17 +14,21 @@ import androidx.fragment.app.FragmentActivity
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 internal class EntryAttachmentPicker(private val activity: FragmentActivity) {
     private data class Request(
         val result: MethodChannel.Result,
         val extensions: Set<String>,
         val maxBytes: Long,
+        val preferDirect: Boolean,
     )
 
     private var pending: Request? = null
+    private val openDocuments = ConcurrentHashMap<String, ParcelFileDescriptor>()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val launcher = activity.registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -56,6 +62,13 @@ internal class EntryAttachmentPicker(private val activity: FragmentActivity) {
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, "entries/attachment_picker").setMethodCallHandler { call, result ->
+            if (call.method == "releaseDocument") {
+                call.argument<String>("path")?.let { path ->
+                    runCatching { openDocuments.remove(path)?.close() }
+                }
+                result.success(null)
+                return@setMethodCallHandler
+            }
             if (call.method != "pick") {
                 result.notImplemented()
                 return@setMethodCallHandler
@@ -71,13 +84,14 @@ internal class EntryAttachmentPicker(private val activity: FragmentActivity) {
             val request = Request(
                 result,
                 extensions,
-                call.argument<Int>("maxBytes")?.toLong() ?: 0L,
+                call.argument<Number>("maxBytes")?.toLong() ?: Long.MAX_VALUE,
+                call.argument<Boolean>("preferDirect") == true,
             )
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 type = "*/*"
                 putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toTypedArray())
-                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, call.argument<Boolean>("multiple") != false)
             }
             pending = request
             try {
@@ -95,6 +109,7 @@ internal class EntryAttachmentPicker(private val activity: FragmentActivity) {
         val skipped = mapOf("status" to "skipped")
         var temporary: File? = null
         var complete = false
+        var declaredSize: Long? = null
         try {
             var name = uri.lastPathSegment.orEmpty().substringAfterLast('/')
             resolver.query(
@@ -110,15 +125,32 @@ internal class EntryAttachmentPicker(private val activity: FragmentActivity) {
                         name = cursor.getString(nameColumn)
                     }
                     val sizeColumn = cursor.getColumnIndex(OpenableColumns.SIZE)
-                    if (sizeColumn >= 0 && !cursor.isNull(sizeColumn) &&
-                        cursor.getLong(sizeColumn) > request.maxBytes
-                    ) {
-                        return skipped
+                    if (sizeColumn >= 0 && !cursor.isNull(sizeColumn)) {
+                        declaredSize = cursor.getLong(sizeColumn)
+                        if (cursor.getLong(sizeColumn) > request.maxBytes) return skipped
                     }
                 }
             }
             val extension = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
             if (extension !in request.extensions) return skipped
+
+            if (request.preferDirect) {
+                val descriptor = runCatching { resolver.openFileDescriptor(uri, "r") }.getOrNull()
+                if (descriptor != null) {
+                    val path = "/proc/self/fd/${descriptor.fd}"
+                    val canReopen = File(path).isFile && runCatching {
+                        FileInputStream(path).use { it.channel.position(0) }
+                    }.isSuccess
+                    if (canReopen) {
+                        openDocuments[path] = descriptor
+                        return mapOf("path" to path, "name" to name)
+                    }
+                    runCatching { descriptor.close() }
+                }
+                if ((declaredSize ?: 0L) > StatFs(context.cacheDir.absolutePath).availableBytes) {
+                    return mapOf("status" to "no_space")
+                }
+            }
 
             val file = File.createTempFile("entry-attachment-", ".$extension", context.cacheDir)
             temporary = file

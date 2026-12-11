@@ -3,16 +3,16 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:flutter_application_1/core/database/database_helper.dart';
-import 'package:flutter_application_1/features/entry/data/datasources/entry_local_datasource.dart';
-import 'package:flutter_application_1/features/entry/data/repositories/entry_repository_impl.dart';
-import 'package:flutter_application_1/features/entry/domain/usecases/create_entry.dart';
-import 'package:flutter_application_1/features/entry/domain/usecases/update_entry.dart';
-import 'package:flutter_application_1/features/entry/domain/usecases/get_entries.dart';
-import 'package:flutter_application_1/features/entry/domain/usecases/delete_entry.dart';
-import 'package:flutter_application_1/features/entry/domain/entities/media_attachment.dart';
-import 'package:flutter_application_1/features/entry/presentation/cubit/entry_cubit.dart';
-import 'package:flutter_application_1/features/category/data/datasources/category_local_datasource.dart';
+import 'package:entrynote/core/database/database_helper.dart';
+import 'package:entrynote/features/entry/data/datasources/entry_local_datasource.dart';
+import 'package:entrynote/features/entry/data/repositories/entry_repository_impl.dart';
+import 'package:entrynote/features/entry/domain/usecases/create_entry.dart';
+import 'package:entrynote/features/entry/domain/usecases/update_entry.dart';
+import 'package:entrynote/features/entry/domain/usecases/get_entries.dart';
+import 'package:entrynote/features/entry/domain/usecases/delete_entry.dart';
+import 'package:entrynote/features/entry/domain/entities/media_attachment.dart';
+import 'package:entrynote/features/entry/presentation/cubit/entry_cubit.dart';
+import 'package:entrynote/features/category/data/datasources/category_local_datasource.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

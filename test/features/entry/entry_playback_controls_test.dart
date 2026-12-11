@@ -1,8 +1,8 @@
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/features/entry/domain/entities/media_attachment.dart';
-import 'package:flutter_application_1/features/entry/presentation/entry_playback.dart';
-import 'package:flutter_application_1/features/entry/presentation/widgets/entry_audio_player.dart';
+import 'package:entrynote/features/entry/domain/entities/media_attachment.dart';
+import 'package:entrynote/features/entry/presentation/entry_playback.dart';
+import 'package:entrynote/features/entry/presentation/widgets/entry_audio_player.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 

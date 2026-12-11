@@ -1,8 +1,8 @@
 // Combine category selection, entry state, search and filters into the main entry grid
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/core/presentation/app_brand.dart';
+import 'package:entrynote/l10n/app_localizations.dart';
+import 'package:entrynote/core/presentation/app_brand.dart';
 
 import '../../../../core/ads/ad_banner.dart';
 import '../../../../core/presentation/widgets/app_ui.dart';
@@ -25,10 +25,12 @@ import '../widgets/entry_actions.dart';
 import '../widgets/entry_audio_player.dart';
 import '../widgets/entry_filter_sheet.dart';
 import '../widgets/entry_query.dart';
+import '../entry_file_inbox.dart';
+import '../entry_transfer.dart';
 import 'entry_details_page.dart';
 import 'entry_editor_page.dart';
 
-enum _CreateAction { entry, category }
+enum _CreateAction { entry, category, import, importCategory }
 
 typedef _EntryQueryKey = ({
   List<Entry> source,
@@ -50,6 +52,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  bool _importing = false;
   final _search = TextEditingController();
   bool _favoritesOnly = false;
   bool _searchOpen = false;
@@ -58,7 +61,95 @@ class _HomePageState extends State<HomePage> {
   _EntryQueryKey? _lastQuery;
   List<Entry> _lastQueryResult = const [];
   @override
+  void initState() {
+    super.initState();
+    if (!widget.isPreview) {
+      EntryFileInbox.instance.addListener(_incomingEntry);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await EntryFileInbox.instance.start();
+        _incomingEntry();
+      });
+    }
+  }
+
+  Future<void> _importCategory() async {
+    if (_importing || !mounted) return;
+    _importing = true;
+    try {
+      final id = await EntryTransfer.importCategory(context);
+      if (id == null || !mounted) return;
+      final categories = context.read<CategoryCubit>();
+      await Future.wait([
+        categories.loadCategories(),
+        context.read<EntryCubit>().loadEntries(),
+      ]);
+      if (!mounted) return;
+      categories.selectCategory(id);
+      setState(() {
+        _search.clear();
+        _searchOpen = false;
+        _favoritesOnly = false;
+        _viewOptions = const EntryViewOptions();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.categoryImported)),
+      );
+    } finally {
+      _importing = false;
+      if (mounted) _incomingEntry();
+    }
+  }
+
+  void _incomingEntry() {
+    if (_importing || !mounted || ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    final file = EntryFileInbox.instance.take();
+    if (file != null) _importEntry(incoming: file);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.isPreview && (ModalRoute.isCurrentOf(context) ?? true)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _incomingEntry());
+    }
+  }
+
+  Future<void> _importEntry({String? incoming}) async {
+    if (_importing || !mounted) return;
+    _importing = true;
+    try {
+      final saved = await EntryTransfer.import(context, incoming: incoming);
+      if (!mounted || saved == null) return;
+      final categories = context.read<CategoryCubit>();
+      await Future.wait([
+        categories.loadCategories(),
+        context.read<EntryCubit>().loadEntries(),
+      ]);
+      if (!mounted) return;
+      categories.selectCategory(saved.categoryId);
+      setState(() {
+        _search.clear();
+        _searchOpen = false;
+        _favoritesOnly = false;
+        _viewOptions = const EntryViewOptions();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.entryImported)),
+      );
+    } finally {
+      _importing = false;
+      if (mounted) _incomingEntry();
+    }
+  }
+
+  @override
   void dispose() {
+    if (!widget.isPreview) {
+      EntryFileInbox.instance.removeListener(_incomingEntry);
+    }
     _search.dispose();
     super.dispose();
   }
@@ -70,25 +161,47 @@ class _HomePageState extends State<HomePage> {
     final action = await showModalBottomSheet<_CreateAction>(
       context: context,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: Text(AppLocalizations.of(sheetContext)!.newEntry),
-              onTap: () => Navigator.pop(sheetContext, _CreateAction.entry),
-            ),
-            ListTile(
-              leading: const Icon(Icons.create_new_folder_outlined),
-              title: Text(AppLocalizations.of(sheetContext)!.newCategory),
-              onTap: () => Navigator.pop(sheetContext, _CreateAction.category),
-            ),
-            const SizedBox(height: 12),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(AppLocalizations.of(sheetContext)!.newEntry),
+                onTap: () => Navigator.pop(sheetContext, _CreateAction.entry),
+              ),
+              ListTile(
+                leading: const Icon(Icons.create_new_folder_outlined),
+                title: Text(AppLocalizations.of(sheetContext)!.newCategory),
+                onTap: () =>
+                    Navigator.pop(sheetContext, _CreateAction.category),
+              ),
+              ListTile(
+                leading: const Icon(Icons.file_open_outlined),
+                title: Text(AppLocalizations.of(sheetContext)!.importEntry),
+                onTap: () => Navigator.pop(sheetContext, _CreateAction.import),
+              ),
+              ListTile(
+                leading: const Icon(Icons.folder_open_outlined),
+                title: Text(AppLocalizations.of(sheetContext)!.importCategory),
+                onTap: () =>
+                    Navigator.pop(sheetContext, _CreateAction.importCategory),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
         ),
       ),
     );
     if (!mounted || action == null) return;
+    if (action == _CreateAction.import) {
+      await _importEntry();
+      return;
+    }
+    if (action == _CreateAction.importCategory) {
+      await _importCategory();
+      return;
+    }
     if (action == _CreateAction.entry) {
       await _openEditor();
       return;
