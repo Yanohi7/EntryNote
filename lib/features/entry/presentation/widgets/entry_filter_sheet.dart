@@ -9,6 +9,9 @@ class EntryViewOptions {
   final String sort;
   final String time;
   final String content;
+  bool get filtersByDate => time != 'All time';
+  bool get hasFilters => filtersByDate || content != 'All types';
+
   const EntryViewOptions({
     this.sort = 'Newest',
     this.time = 'All time',

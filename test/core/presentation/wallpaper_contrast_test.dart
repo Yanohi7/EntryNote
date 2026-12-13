@@ -15,6 +15,14 @@ void main() {
           surfaceOpacity: 0.25,
         );
         final scheme = theme.colorScheme;
+        expect(
+          _contrast(scheme.onPrimary, scheme.primary),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrast(scheme.onSecondary, scheme.secondary),
+          greaterThanOrEqualTo(4.5),
+        );
         for (final backdrop in [Colors.black, Colors.white]) {
           for (final (name, surface) in [
             ('entry header', scheme.surface),

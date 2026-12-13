@@ -12,7 +12,10 @@ import 'package:entrynote/features/onboarding/domain/repositories/onboarding_rep
 import 'package:entrynote/core/presentation/app_preferences.dart';
 import 'package:entrynote/features/settings/presentation/pages/background_preview_page.dart';
 
+import 'package:entrynote/core/presentation/widgets/wallpaper.dart';
+
 import 'support/test_entries_repository.dart';
+import 'support/test_preferences_storage.dart';
 
 void main() {
   setUp(() => isDarkModeNotifier.value = false);
@@ -72,6 +75,73 @@ void main() {
       Navigator.of(sheet).pop();
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('Photo editor previews a theme without changing saved settings', (
+    tester,
+  ) async {
+    await openApp(tester, TestEntriesRepository());
+    final prefs = AppPreferences(storage: TestPreferencesStorage());
+    addTearDown(prefs.dispose);
+    prefs.updatePurchasedPremium(true);
+    const path = 'test/data/media/workspace.jpg';
+    final context = tester.element(find.byTooltip('New'));
+    await tester.runAsync(
+      () => precacheImage(PhotoWallpaper.imageProvider(path, context), context),
+    );
+    unawaited(
+      Navigator.of(context).push<PhotoComposition>(
+        MaterialPageRoute(
+          builder: (_) => BackgroundPreviewPage(path: path, preferences: prefs),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final editor = find.byType(BackgroundPreviewPage);
+    Finder inEditor(Finder child) =>
+        find.descendant(of: editor, matching: child);
+    final menu = find.byKey(const Key('photo-theme'));
+    await tester.ensureVisible(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    final starItem = find.text('Stars');
+    await tester.scrollUntilVisible(
+      starItem,
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(starItem);
+    await tester.pumpAndSettle();
+    final stage = find.byKey(const Key('background-preview-stage'));
+    final preview = find.descendant(
+      of: stage,
+      matching: find.byType(ThemeWallpaper),
+    );
+    expect(tester.widget<ThemeWallpaper>(preview).style, 'stars');
+    expect(
+      find.descendant(of: preview, matching: find.byType(ShaderMask)),
+      findsOneWidget,
+    );
+    final opacity = inEditor(find.byKey(const ValueKey('Photo opacity')));
+    tester.widget<Slider>(opacity).onChanged!(1);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: preview, matching: find.byType(ShaderMask)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: preview, matching: find.byType(RawImage)),
+      findsOneWidget,
+    );
+    tester.widget<Slider>(opacity).onChanged!(0);
+    await tester.pumpAndSettle();
+    expect(inEditor(find.byType(PhotoWallpaper)), findsNothing);
+    Navigator.pop(tester.element(editor));
+    await tester.pumpAndSettle();
+    expect(prefs.palette.id, 'graphite');
+    expect(prefs.backgroundPath, isNull);
   });
 
   testWidgets('Background preview stays open until changes finish saving', (
@@ -370,6 +440,8 @@ void main() {
     await openApp(tester, TestEntriesRepository([sampleEntry(1)]));
     await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
+    expect(find.byTooltip('Clear search'), findsNothing);
+    expect(find.byTooltip('Close search'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'no matching text');
     await tester.pumpAndSettle();
 
@@ -377,6 +449,13 @@ void main() {
     expect(find.byType(EntryCard), findsNothing);
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
+    expect(find.byType(EntryCard), findsOneWidget);
+    expect(find.byTooltip('Clear search'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'new query');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
     expect(find.byType(EntryCard), findsOneWidget);
   });
 

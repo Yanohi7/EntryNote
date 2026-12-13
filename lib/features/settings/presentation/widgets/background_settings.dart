@@ -68,6 +68,7 @@ class _BackgroundSettingsState extends State<BackgroundSettings> {
                 composition.zoom,
                 composition.fade,
                 composition.opacity,
+                palette: composition.palette,
               );
               committed = true;
             },
@@ -157,8 +158,10 @@ class _BackgroundSettingsState extends State<BackgroundSettings> {
                     height: 140,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: PhotoWallpaper(
-                        path: path,
+                      child: ThemeWallpaper(
+                        style: preferences.backgroundStyle,
+                        photoOpacity: 1 - preferences.backgroundFade,
+                        photoPath: path,
                         x: preferences.photoX,
                         y: preferences.photoY,
                         zoom: preferences.photoZoom,

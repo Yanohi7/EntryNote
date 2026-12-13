@@ -1,5 +1,7 @@
 import 'package:entrynote/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:entrynote/core/presentation/widgets/palette_preview.dart';
+import 'package:entrynote/core/presentation/widgets/wallpaper.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:entrynote/core/presentation/app_preferences.dart';
 import 'package:entrynote/core/theme/app_theme.dart';
@@ -10,6 +12,95 @@ import 'package:entrynote/features/premium/presentation/pages/premium_page.dart'
 import '../../support/test_preferences_storage.dart';
 
 void main() {
+  test('Every palette styles buttons and toolbar icons in both modes', () {
+    for (final mode in Brightness.values) {
+      final accents = <Color>{};
+      for (final palette in AppPalette.presets) {
+        final theme = AppTheme.build(mode, palette: palette);
+        final accent = theme.colorScheme.primary;
+        final enabled = <WidgetState>{};
+        expect(
+          theme.filledButtonTheme.style!.backgroundColor!.resolve(enabled),
+          accent,
+        );
+        expect(theme.floatingActionButtonTheme.backgroundColor, accent);
+        expect(
+          theme.iconButtonTheme.style!.foregroundColor!.resolve(enabled),
+          accent,
+        );
+        expect(
+          theme.outlinedButtonTheme.style!.foregroundColor!.resolve(enabled),
+          accent,
+        );
+        expect(
+          theme.textButtonTheme.style!.foregroundColor!.resolve(enabled),
+          accent,
+        );
+        expect(theme.appBarTheme.actionsIconTheme!.color, accent);
+        expect(theme.chipTheme.selectedColor, accent);
+        expect(
+          accents.add(accent),
+          isTrue,
+          reason: 'Duplicate button color for ${palette.id} in $mode',
+        );
+      }
+    }
+  });
+
+  testWidgets(
+    'Free wallpapers are solid and the patterned designs are premium',
+    (tester) async {
+      final free = AppPalette.presets.where((palette) => !palette.isPremium);
+      expect(free.map((p) => p.id), contains('blue'));
+      expect(free.map((p) => p.id), isNot(contains('notebook')));
+      expect(free.map((p) => p.id), isNot(contains('honey')));
+      for (final mode in Brightness.values) {
+        final backgrounds = <Color>{};
+        for (final palette in AppPalette.presets) {
+          await tester.pumpWidget(
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: ThemeWallpaper(
+                style: palette.backgroundStyle,
+                brightness: mode,
+              ),
+            ),
+          );
+          final wallpaper = find.byType(ThemeWallpaper);
+          if (palette.isPremium) {
+            expect(
+              find.descendant(
+                of: wallpaper,
+                matching: find.byType(CustomPaint),
+              ),
+              findsOneWidget,
+              reason: palette.id,
+            );
+          } else {
+            final child = tester.firstWidget(
+              find.descendant(of: wallpaper, matching: find.byType(ColoredBox)),
+            ) as ColoredBox;
+            expect(backgrounds.add(child.color), isTrue, reason: palette.id);
+            expect(
+              find.descendant(
+                of: wallpaper,
+                matching: find.byType(CustomPaint),
+              ),
+              findsNothing,
+            );
+            expect(
+              find.descendant(
+                of: wallpaper,
+                matching: find.byType(DecoratedBox),
+              ),
+              findsNothing,
+            );
+          }
+        }
+      }
+    },
+  );
+
   test('Panels keep foreground contrast at the minimum opacity', () {
     for (final palette in AppPalette.presets) {
       for (final brightness in Brightness.values) {
@@ -72,6 +163,8 @@ void main() {
       expect(find.text('App Brightness Theme'), findsOneWidget);
       expect(find.text('Accent color'), findsNothing);
       expect(find.text('Background'), findsNothing);
+      await tester.ensureVisible(find.byKey(const ValueKey('theme-sage')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('theme-sage')));
       await tester.pumpAndSettle();
       expect(preferences.palette.id, 'sage');
@@ -82,6 +175,20 @@ void main() {
       expect(find.byType(PremiumDialog), findsOneWidget);
       expect(preferences.palette.id, 'sage');
       expect(preferences.isPremium, isFalse);
+      final previews = tester.widgetList<PalettePreview>(
+        find.descendant(
+          of: find.byType(PremiumDialog),
+          matching: find.byType(PalettePreview),
+        ),
+      );
+      expect(previews.map((preview) => preview.brightness), [
+        Brightness.light,
+        Brightness.dark,
+      ]);
+      expect(
+        previews.every((preview) => preview.palette.id == 'ocean'),
+        isTrue,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -103,7 +210,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
 
-          theme: AppTheme.dark,
+          theme: AppTheme.dark.copyWith(platform: TargetPlatform.iOS),
           home: SettingsPage(preferences: preferences),
         ),
       );

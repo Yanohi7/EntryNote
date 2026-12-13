@@ -18,9 +18,15 @@ abstract final class AppTheme {
     final ink = isDark ? const Color(0xFFE9ECF0) : const Color(0xFF252B33);
     final accent = isDark ? palette.darkPrimary : palette.primary;
     final secondary = isDark ? palette.darkSecondary : palette.secondary;
+    final surfaceBase = isDark
+        ? Color.alphaBlend(
+            palette.primary.withValues(alpha: 0.23),
+            const Color(0xFF10121B),
+          )
+        : Colors.white;
     final surface = Color.alphaBlend(
-      accent.withValues(alpha: isDark ? 0.08 : 0.10),
-      isDark ? const Color(0xFF23262C) : Colors.white,
+      accent.withValues(alpha: isDark ? 0.12 : 0.085),
+      surfaceBase,
     );
     final canvas = Color.alphaBlend(
       accent.withValues(alpha: isDark ? 0.06 : 0.065),
@@ -28,7 +34,7 @@ abstract final class AppTheme {
     );
     final chrome = Color.alphaBlend(
       accent.withValues(alpha: isDark ? 0.22 : 0.24),
-      isDark ? const Color(0xFF23262C) : Colors.white,
+      surfaceBase,
     );
     final raised = Color.alphaBlend(
       secondary.withValues(alpha: isDark ? 0.18 : 0.12),
@@ -44,7 +50,12 @@ abstract final class AppTheme {
       chrome.withValues(alpha: minimumOpacity),
       worstBackdrop,
     );
-    final primary = _readable(accent, ink, worstSurface);
+    // Preserve the palette hue while meeting text contrast on translucent panels.
+    final primary = _readable(
+      accent,
+      isDark ? Colors.white : Colors.black,
+      worstSurface,
+    );
     final muted = _readable(
       isDark ? const Color(0xFFBBC5D2) : const Color(0xFF485567),
       ink,
@@ -68,10 +79,9 @@ abstract final class AppTheme {
           ),
           onPrimaryContainer: ink,
           secondary: secondary,
-          onSecondary:
-              ThemeData.estimateBrightnessForColor(secondary) == Brightness.dark
-              ? Colors.white
-              : AppColors.darkCanvas,
+          onSecondary: secondary.computeLuminance() > 0.179
+              ? Colors.black
+              : Colors.white,
           onSecondaryContainer: ink,
           surface: surface,
           onSurface: ink,
@@ -128,8 +138,8 @@ abstract final class AppTheme {
         toolbarHeight: 50,
         titleSpacing: 8,
         centerTitle: false,
-        iconTheme: IconThemeData(size: 20, color: ink),
-        actionsIconTheme: IconThemeData(size: 20, color: ink),
+        iconTheme: IconThemeData(size: 20, color: primary),
+        actionsIconTheme: IconThemeData(size: 20, color: primary),
         titleTextStyle: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w600,
@@ -142,7 +152,15 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: shape.copyWith(side: BorderSide(color: border)),
+        shape: shape.copyWith(
+          borderRadius: BorderRadius.circular(switch (palette.id) {
+            'bubbles' || 'ocean' || 'bows' => 22,
+            'geometry' || 'blueprint' || 'slate' => 7,
+            'sakura' || 'rose' || 'berry' => 18,
+            _ => 14,
+          }),
+          side: BorderSide(color: border),
+        ),
       ),
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
       inputDecorationTheme: InputDecorationTheme(

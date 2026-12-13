@@ -31,6 +31,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appBrightnessTheme => 'App Brightness Theme';
 
   @override
+  String get categoryNameLabel => 'Name';
+
+  @override
+  String get categoryNameTaken =>
+      'A category with this name already exists at this level.';
+
+  @override
+  String get categoryParentUnavailable => 'Choose another parent category.';
+
+  @override
+  String get categoryInvalidMove => 'A category cannot contain itself.';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get freeThemes => 'Free themes';
+
+  @override
+  String get premiumThemes => 'Premium themes';
+
+  @override
+  String get bubbles => 'Bubbles';
+
+  @override
+  String get stars => 'Stars';
+
+  @override
+  String get bows => 'Bows';
+
+  @override
+  String get zoom => 'Zoom';
+
+  @override
+  String get photoOpacity => 'Photo opacity';
+
+  @override
+  String get photoBlendHint =>
+      'Lower the photo opacity to reveal the theme around the edges.';
+
+  @override
+  String get coral => 'Coral';
+
+  @override
+  String get teal => 'Teal';
+
+  @override
+  String get notebook => 'Notebook';
+
+  @override
+  String get honey => 'Honey';
+
+  @override
+  String get indigo => 'Indigo';
+
+  @override
+  String get berry => 'Berry';
+
+  @override
+  String get aurora => 'Aurora';
+
+  @override
+  String get eclipse => 'Eclipse';
+
+  @override
+  String get dunes => 'Dunes';
+
+  @override
+  String get alpine => 'Alpine';
+
+  @override
+  String get sakura => 'Sakura';
+
+  @override
+  String get terrazzo => 'Terrazzo';
+
+  @override
+  String get blueprint => 'Blueprint';
+
+  @override
   String get appColorTheme => 'App Color Theme';
 
   @override
@@ -361,6 +441,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noteSize => 'Note size';
+
+  @override
+  String get feed => 'Feed';
+
+  @override
+  String get readMore => 'Read more';
+
+  @override
+  String get previousRecording => 'Previous recording';
+
+  @override
+  String get nextRecording => 'Next recording';
+
+  @override
+  String get playVideo => 'Play video';
 
   @override
   String get compact => 'Compact';

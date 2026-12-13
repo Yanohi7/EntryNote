@@ -146,6 +146,162 @@ abstract class AppLocalizations {
   /// **'App Brightness Theme'**
   String get appBrightnessTheme;
 
+  /// No description provided for @categoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get categoryNameLabel;
+
+  /// No description provided for @categoryNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A category with this name already exists at this level.'**
+  String get categoryNameTaken;
+
+  /// No description provided for @categoryParentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another parent category.'**
+  String get categoryParentUnavailable;
+
+  /// No description provided for @categoryInvalidMove.
+  ///
+  /// In en, this message translates to:
+  /// **'A category cannot contain itself.'**
+  String get categoryInvalidMove;
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get closeSearch;
+
+  /// No description provided for @freeThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Free themes'**
+  String get freeThemes;
+
+  /// No description provided for @premiumThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium themes'**
+  String get premiumThemes;
+
+  /// No description provided for @bubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubbles'**
+  String get bubbles;
+
+  /// No description provided for @stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get stars;
+
+  /// No description provided for @bows.
+  ///
+  /// In en, this message translates to:
+  /// **'Bows'**
+  String get bows;
+
+  /// No description provided for @zoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get zoom;
+
+  /// No description provided for @photoOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo opacity'**
+  String get photoOpacity;
+
+  /// No description provided for @photoBlendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the photo opacity to reveal the theme around the edges.'**
+  String get photoBlendHint;
+
+  /// No description provided for @coral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get coral;
+
+  /// No description provided for @teal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get teal;
+
+  /// No description provided for @notebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Notebook'**
+  String get notebook;
+
+  /// No description provided for @honey.
+  ///
+  /// In en, this message translates to:
+  /// **'Honey'**
+  String get honey;
+
+  /// No description provided for @indigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get indigo;
+
+  /// No description provided for @berry.
+  ///
+  /// In en, this message translates to:
+  /// **'Berry'**
+  String get berry;
+
+  /// No description provided for @aurora.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora'**
+  String get aurora;
+
+  /// No description provided for @eclipse.
+  ///
+  /// In en, this message translates to:
+  /// **'Eclipse'**
+  String get eclipse;
+
+  /// No description provided for @dunes.
+  ///
+  /// In en, this message translates to:
+  /// **'Dunes'**
+  String get dunes;
+
+  /// No description provided for @alpine.
+  ///
+  /// In en, this message translates to:
+  /// **'Alpine'**
+  String get alpine;
+
+  /// No description provided for @sakura.
+  ///
+  /// In en, this message translates to:
+  /// **'Sakura'**
+  String get sakura;
+
+  /// No description provided for @terrazzo.
+  ///
+  /// In en, this message translates to:
+  /// **'Terrazzo'**
+  String get terrazzo;
+
+  /// No description provided for @blueprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blueprint'**
+  String get blueprint;
+
   /// No description provided for @appColorTheme.
   ///
   /// In en, this message translates to:
@@ -805,6 +961,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note size'**
   String get noteSize;
+
+  /// No description provided for @feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get feed;
+
+  /// No description provided for @readMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get readMore;
+
+  /// No description provided for @previousRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous recording'**
+  String get previousRecording;
+
+  /// No description provided for @nextRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Next recording'**
+  String get nextRecording;
+
+  /// No description provided for @playVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video'**
+  String get playVideo;
 
   /// No description provided for @compact.
   ///

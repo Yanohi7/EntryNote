@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 
 import '../domain/entities/media_attachment.dart';
@@ -24,6 +25,27 @@ class EntryPlayback extends ChangeNotifier {
   double get speed => _speed;
   bool get isPlaying => _player?.state == PlayerState.playing;
   bool get isBusy => _operation != null;
+
+  static const _metadata = MethodChannel('entries/audio_metadata');
+  final _durations = <String, Future<Duration?>>{};
+
+  Future<Duration?> durationOf(MediaAttachment file) {
+    final path = file.localPath;
+    final cached = _durations.remove(path);
+    if (_durations.length >= 128) _durations.remove(_durations.keys.first);
+    return _durations[path] = cached ?? _readDuration(path);
+  }
+
+  Future<Duration?> _readDuration(String path) async {
+    try {
+      final ms = await _metadata.invokeMethod<int>('duration', path);
+      return ms != null && ms > 0 ? Duration(milliseconds: ms) : null;
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
 
   AudioPlayer _openPlayer() {
     final player = AudioPlayer();

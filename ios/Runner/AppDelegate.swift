@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import CommonCrypto
 import LocalAuthentication
@@ -16,6 +17,25 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EntryNotePrivacy") {
+      let metadata = FlutterMethodChannel(name: "entries/audio_metadata", binaryMessenger: registrar.messenger())
+      metadata.setMethodCallHandler { call, result in
+        guard call.method == "duration", let path = call.arguments as? String else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        let asset = AVURLAsset(url: URL(fileURLWithPath: path))
+        asset.loadValuesAsynchronously(forKeys: ["duration"]) {
+          let ready = asset.statusOfValue(forKey: "duration", error: nil) == .loaded
+          let seconds = ready ? CMTimeGetSeconds(asset.duration) : Double.nan
+          DispatchQueue.main.async {
+            guard seconds.isFinite, seconds > 0, seconds < Double(Int64.max) / 1000 else {
+              result(nil)
+              return
+            }
+            result(Int64(seconds * 1000))
+          }
+        }
+      }
       EntryFileReceiver.shared.register(registrar.messenger())
       Self.registerPrivateCrypto(registrar.messenger())
       let channel = FlutterMethodChannel(name: "entries/privacy", binaryMessenger: registrar.messenger())

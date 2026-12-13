@@ -23,7 +23,8 @@ enum AppLanguage {
 enum NoteCardSize {
   compact('Compact', Icons.view_comfy_alt_outlined),
   standard('Standard', Icons.grid_view_outlined),
-  large('Large', Icons.view_agenda_outlined);
+  large('Large', Icons.view_agenda_outlined),
+  feed('Feed', Icons.view_stream_outlined);
 
   const NoteCardSize(this.label, this.icon);
   final String label;
@@ -165,7 +166,7 @@ class AppPreferences extends ChangeNotifier {
         _backgroundFade =
             ((values['backgroundFade'] as num?)?.toDouble() ?? 0.88).clamp(
               0.0,
-              0.96,
+              1.0,
             );
         _surfaceOpacity = ((values['surfaceOpacity'] as num?)?.toDouble() ?? 1)
             .clamp(0.25, 1);
@@ -199,7 +200,7 @@ class AppPreferences extends ChangeNotifier {
               _ => 'graphite',
             };
         _palette = AppPalette.presets.firstWhere(
-          (palette) => palette.id == id && canUsePalette(palette),
+          (palette) => palette.id == id,
           orElse: () => AppPalette.presets.first,
         );
       }
@@ -316,19 +317,24 @@ class AppPreferences extends ChangeNotifier {
     double y,
     double zoom,
     double fade,
-    double opacity,
-  ) {
+    double opacity, {
+    AppPalette? palette,
+  }) {
+    if (palette != null && !canUsePalette(palette)) {
+      throw StateError('This theme is no longer available');
+    }
     if (!canChangeBackground && path != backgroundPath) {
       throw const FormatException('Your photo background access has ended.');
     }
     return _save(
       backgroundPath: path,
+      palette: palette,
       replaceBackground: true,
       isTrialPhoto: path == _backgroundPath ? _isTrialPhoto : !isPremium,
       photoX: x.clamp(-1.0, 1.0),
       photoY: y.clamp(-1.0, 1.0),
       photoZoom: zoom.clamp(1.0, 3.0),
-      backgroundFade: fade.clamp(0.0, 0.96),
+      backgroundFade: fade.clamp(0.0, 1.0),
       surfaceOpacity: opacity.clamp(0.25, 1.0),
     );
   }
@@ -338,7 +344,7 @@ class AppPreferences extends ChangeNotifier {
   Future<void> setSurfaceOpacity(double value) =>
       _save(surfaceOpacity: value.clamp(0.25, 1.0));
   Future<void> setBackgroundFade(double value) =>
-      _save(backgroundFade: value.clamp(0.0, 0.96));
+      _save(backgroundFade: value.clamp(0.0, 1.0));
   Future<void> setExpandedPhotos(bool value) => _save(isExpandedPhotos: value);
   Future<void> setMode(ThemeMode mode) => _save(mode: mode);
   Future<void> setNoteCardSize(NoteCardSize size) => _save(noteCardSize: size);

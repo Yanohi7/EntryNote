@@ -22,7 +22,12 @@ class EntryPhotoGallery extends StatelessWidget {
   final ValueChanged<int>? onRemove;
   final bool isEnabled;
 
-  Future<void> _open(BuildContext context, int initialIndex) async {
+  static Future<void> open(
+    BuildContext context,
+    List<MediaAttachment> photos,
+    int initialIndex, {
+    bool fullscreen = false,
+  }) async {
     var index = initialIndex;
     final pages = PageController(initialPage: initialIndex);
     var zoomed = false;
@@ -40,7 +45,9 @@ class EntryPhotoGallery extends StatelessWidget {
 
     final route = DialogRoute<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.85),
+      barrierColor: fullscreen
+          ? Colors.black
+          : Colors.black.withValues(alpha: 0.85),
       builder: (context) => CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.arrowLeft): () => step(-1),
@@ -52,11 +59,17 @@ class EntryPhotoGallery extends StatelessWidget {
             builder: (context, setState) => Dialog(
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,
-              insetPadding: const EdgeInsets.all(16),
+              insetPadding: fullscreen
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.all(16),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1000),
+                constraints: BoxConstraints(
+                  maxWidth: fullscreen ? double.infinity : 1000,
+                ),
                 child: SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.85,
+                  height: fullscreen
+                      ? double.infinity
+                      : MediaQuery.sizeOf(context).height * 0.85,
                   child: Column(
                     children: [
                       Row(
@@ -108,6 +121,8 @@ class EntryPhotoGallery extends StatelessWidget {
                           padding: const EdgeInsets.all(8),
                           child: Text(
                             images[index].displayName!,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: Colors.white),
                           ),
@@ -266,7 +281,7 @@ class EntryPhotoGallery extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: isEnabled ? () => _open(context, index) : null,
+                onTap: isEnabled ? () => open(context, photos, index) : null,
                 child: ConstrainedBox(
                   constraints: isExpanded
                       ? const BoxConstraints(maxHeight: 480)

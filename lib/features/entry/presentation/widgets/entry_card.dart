@@ -11,6 +11,7 @@ import '../../../../core/utils/datetime_helpers.dart';
 import '../../../category/presentation/cubit/category_cubit.dart';
 import '../../domain/entities/entry.dart';
 import 'entry_formatted_content.dart';
+import 'entry_card_media.dart';
 
 class EntryCard extends StatelessWidget {
   final Entry entry;
@@ -52,6 +53,10 @@ class EntryCard extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final compact = cardSize == NoteCardSize.compact;
     final large = cardSize == NoteCardSize.large;
+    final feed = cardSize == NoteCardSize.feed;
+    final files = cardSize == NoteCardSize.standard
+        ? null
+        : CardAttachments(entry.attachments);
 
     Widget action(
       String tooltip,
@@ -95,7 +100,11 @@ class EntryCard extends StatelessWidget {
                       entry.title?.isNotEmpty == true
                           ? entry.title!
                           : AppLocalizations.of(context)!.untitled,
-                      maxLines: large ? 2 : 1,
+                      maxLines: feed
+                          ? null
+                          : large
+                          ? 2
+                          : 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 14,
@@ -112,20 +121,32 @@ class EntryCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Expanded(
-                child: Text(
-                  content.isEmpty
-                      ? AppLocalizations.of(context)!.noTextYet
-                      : content,
-                  maxLines: compact
-                      ? 1
-                      : large
-                      ? 5
-                      : 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, height: 1.4, color: muted),
+              if (feed)
+                FeedCardBody(
+                  files: files!,
+                  text: content,
+                  enabled: enabled,
+                  onRead: onTap,
+                )
+              else if (large)
+                Expanded(
+                  child: LargeCardBody(
+                    files: files!,
+                    text: content,
+                    enabled: enabled,
+                  ),
+                )
+              else
+                Expanded(
+                  child: Text(
+                    content.isEmpty ? l10n.noTextYet : content,
+                    maxLines: compact ? 1 : 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, height: 1.4, color: muted),
+                  ),
                 ),
-              ),
+              if (compact && entry.attachments.isNotEmpty)
+                AttachmentCounts(files: files!),
               // Only the global list needs a path and tapping it reveals the full text
               if (showCategoryPath)
                 InkWell(
@@ -167,15 +188,15 @@ class EntryCard extends StatelessWidget {
                       ? 30.0
                       : 24.0;
                   final iconSize = width >= 176 ? 14.0 : 12.0;
-                  final kinds = entry.attachments
-                      .map((file) => file.fileType)
-                      .toSet();
+                  final kinds = compact || feed
+                      ? const <String>{}
+                      : entry.attachments.map((file) => file.fileType).toSet();
                   final indicators = [
                     if (kinds.contains('document') || kinds.contains('video'))
                       (Icons.attach_file, AppLocalizations.of(context)!.files),
-                    if (kinds.contains('audio'))
+                    if (!large && kinds.contains('audio'))
                       (Icons.mic_none, AppLocalizations.of(context)!.audio),
-                    if (kinds.contains('photo'))
+                    if (!large && kinds.contains('photo'))
                       (
                         Icons.image_outlined,
                         AppLocalizations.of(context)!.images,

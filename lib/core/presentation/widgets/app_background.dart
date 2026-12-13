@@ -12,19 +12,13 @@ class AppBackground extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       RepaintBoundary(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ThemeWallpaper(style: appPreferences.backgroundStyle),
-            if (appPreferences.backgroundPath case final String path)
-              PhotoWallpaper(
-                path: path,
-                x: appPreferences.photoX,
-                y: appPreferences.photoY,
-                zoom: appPreferences.photoZoom,
-                opacity: 1 - appPreferences.backgroundFade,
-              ),
-          ],
+        child: ThemeWallpaper(
+          style: appPreferences.backgroundStyle,
+          photoPath: appPreferences.backgroundPath,
+          x: appPreferences.photoX,
+          y: appPreferences.photoY,
+          zoom: appPreferences.photoZoom,
+          photoOpacity: 1 - appPreferences.backgroundFade,
         ),
       ),
       child,

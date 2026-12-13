@@ -31,6 +31,87 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appBrightnessTheme => 'Modo de apariencia';
 
   @override
+  String get categoryNameLabel => 'Nombre';
+
+  @override
+  String get categoryNameTaken =>
+      'Ya existe una categoría con este nombre en este nivel.';
+
+  @override
+  String get categoryParentUnavailable => 'Elige otra categoría superior.';
+
+  @override
+  String get categoryInvalidMove =>
+      'No puedes mover una categoría a sí misma ni a una de sus subcategorías.';
+
+  @override
+  String get closeSearch => 'Cerrar búsqueda';
+
+  @override
+  String get freeThemes => 'Temas gratuitos';
+
+  @override
+  String get premiumThemes => 'Temas Premium';
+
+  @override
+  String get bubbles => 'Burbujas';
+
+  @override
+  String get stars => 'Estrellas';
+
+  @override
+  String get bows => 'Lazos';
+
+  @override
+  String get zoom => 'Zoom';
+
+  @override
+  String get photoOpacity => 'Opacidad de la foto';
+
+  @override
+  String get photoBlendHint =>
+      'Reduce la opacidad de la foto para ver el diseño en los bordes.';
+
+  @override
+  String get coral => 'Coral';
+
+  @override
+  String get teal => 'Turquesa';
+
+  @override
+  String get notebook => 'Cuaderno';
+
+  @override
+  String get honey => 'Miel';
+
+  @override
+  String get indigo => 'Índigo';
+
+  @override
+  String get berry => 'Mora';
+
+  @override
+  String get aurora => 'Aurora';
+
+  @override
+  String get eclipse => 'Eclipse';
+
+  @override
+  String get dunes => 'Dunas';
+
+  @override
+  String get alpine => 'Alpes';
+
+  @override
+  String get sakura => 'Sakura';
+
+  @override
+  String get terrazzo => 'Terrazo';
+
+  @override
+  String get blueprint => 'Plano';
+
+  @override
   String get appColorTheme => 'Tema de color';
 
   @override
@@ -361,6 +442,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noteSize => 'Tamaño de las tarjetas';
+
+  @override
+  String get feed => 'Feed';
+
+  @override
+  String get readMore => 'Leer más';
+
+  @override
+  String get previousRecording => 'Grabación anterior';
+
+  @override
+  String get nextRecording => 'Grabación siguiente';
+
+  @override
+  String get playVideo => 'Reproducir vídeo';
 
   @override
   String get compact => 'Compacto';

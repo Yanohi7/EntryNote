@@ -19,7 +19,7 @@ void main() {
   late TestCategoriesRepository repository;
   CategorySelection? result;
 
-  Future<void> openPicker(WidgetTester tester) async {
+  Future<void> openPicker(WidgetTester tester, {String language = 'en'}) async {
     repository = TestCategoriesRepository();
     cubit = CategoryCubit(
       getCategories: GetCategories(repository),
@@ -37,7 +37,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
+          locale: Locale(language),
 
           home: Builder(
             builder: (context) => Scaffold(
@@ -58,9 +58,24 @@ void main() {
     );
     await tester.tap(find.text('Pick category'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create New Category'));
+    await tester.tap(
+      find.text(lookupAppLocalizations(Locale(language)).createNewCategory),
+    );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('Ukrainian category form localizes its label and failures', (
+    tester,
+  ) async {
+    await openPicker(tester, language: 'uk');
+    expect(find.text('Назва'), findsOneWidget);
+    expect(find.text('Name'), findsNothing);
+    repository.failSave = true;
+    await tester.enterText(find.byType(TextFormField), 'Плани');
+    await tester.tap(find.text('Зберегти категорію'));
+    await tester.pumpAndSettle();
+    expect(find.text('Не вдалося зберегти категорію.'), findsOneWidget);
+  });
 
   testWidgets(
     'Inline creation returns the saved category without changing background navigation',

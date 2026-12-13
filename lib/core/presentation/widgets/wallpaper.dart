@@ -3,124 +3,201 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Restores the original full-screen palette backgrounds and decorative patterns.
+part 'wallpaper_art.dart';
+part 'wallpaper_patterns.dart';
+
+/// The same artwork is used on the canvas, in settings and in the purchase dialog.
 class ThemeWallpaper extends StatelessWidget {
-  const ThemeWallpaper({super.key, required this.style, this.preview = false});
+  const ThemeWallpaper({
+    this.photoPath,
+    this.x = 0,
+    this.y = 0,
+    this.zoom = 1,
+    this.photoOpacity = 1,
+    super.key,
+    required this.style,
+    this.preview = false,
+    this.brightness,
+  });
   final String style;
   final bool preview;
+  final Brightness? brightness;
+
+  final String? photoPath;
+  final double x, y, zoom, photoOpacity;
+
+  static const _solidColors = {
+    'plain': (0xFFF0F1F4, 0xFF131519),
+    'blue': (0xFFD8E8FF, 0xFF102843),
+    'green': (0xFFD5F2E1, 0xFF0F3227),
+    'purple': (0xFFEBDFFF, 0xFF332046),
+    'slate': (0xFFDBE3E9, 0xFF202D37),
+    'sage': (0xFFE5EDCD, 0xFF29311E),
+    'linen': (0xFFF4E7D5, 0xFF33271F),
+    'coral': (0xFFFFDCD2, 0xFF47232B),
+    'teal': (0xFFCBF1F0, 0xFF073438),
+    'indigo': (0xFFDDE0FF, 0xFF1F204A),
+    'berry': (0xFFF8D9EC, 0xFF421932),
+  };
+
+  // The sky and the linework deliberately live on different layers.
+  static const _scenes = {
+    'notebook': (
+      (0xFFFFFDF4, 0xFFF6F1DF, 0xFF5189C6),
+      (0xFF192E48, 0xFF101E31, 0xFF79BDF5),
+    ),
+    'honey': (
+      (0xFFFFF8D7, 0xFFFFD16F, 0xFFC1780C),
+      (0xFF5A370C, 0xFF301D0B, 0xFFFFCC61),
+    ),
+    'bubbles': (
+      (0xFF85D9FF, 0xFFEAD4FF, 0xFF4668E8),
+      (0xFF062D63, 0xFF301454, 0xFF61DCFF),
+    ),
+    'stars': (
+      (0xFFB6ACF4, 0xFFFFE3BD, 0xFF583391),
+      (0xFF0C1033, 0xFF342463, 0xFFFFE296),
+    ),
+    'bows': (
+      (0xFFFFF5ED, 0xFFFFC4D2, 0xFFB5134D),
+      (0xFF451634, 0xFF200D1D, 0xFFFF8AAF),
+    ),
+    'ocean': (
+      (0xFFB6F5F4, 0xFF3298CA, 0xFF0F5499),
+      (0xFF063C61, 0xFF02152E, 0xFF42DCDD),
+    ),
+    'forest': (
+      (0xFFD9F5E4, 0xFF7EBA94, 0xFF10583F),
+      (0xFF174B42, 0xFF041C21, 0xFF50B68F),
+    ),
+    'geometry': (
+      (0xFFFFEFCA, 0xFF86B8AC, 0xFF135856),
+      (0xFF103E3D, 0xFF041820, 0xFFE8BF71),
+    ),
+    'dusk': (
+      (0xFFD895F5, 0xFFFFD794, 0xFF8B3577),
+      (0xFF30235A, 0xFFB33D64, 0xFFFF9785),
+    ),
+    'rose': (
+      (0xFFFFF1E2, 0xFFF3BBC0, 0xFF9E1C43),
+      (0xFF400C20, 0xFF160D19, 0xFFEE5474),
+    ),
+    'aurora': (
+      (0xFFA0E4FF, 0xFFE8C6FF, 0xFF00A689),
+      (0xFF061229, 0xFF14254C, 0xFF23FCDD),
+    ),
+    'eclipse': (
+      (0xFFFFF0CD, 0xFFE7BB86, 0xFFB26710),
+      (0xFF090B13, 0xFF20162A, 0xFFFFB633),
+    ),
+    'dunes': (
+      (0xFFFFF0BB, 0xFFEC7C45, 0xFFA7401F),
+      (0xFF472442, 0xFF923927, 0xFFFFAD5F),
+    ),
+    'alpine': (
+      (0xFF98C9EF, 0xFFF5F9F2, 0xFF195C9A),
+      (0xFF0C1B3E, 0xFF417997, 0xFF9BCFFF),
+    ),
+    'sakura': (
+      (0xFFE9E0FF, 0xFFFFE4E7, 0xFFBE386D),
+      (0xFF261A38, 0xFF51203F, 0xFFFFA0C5),
+    ),
+    'terrazzo': (
+      (0xFFFFF4E3, 0xFFF6D2BB, 0xFFD05131),
+      (0xFF303346, 0xFF211F2C, 0xFFFF845F),
+    ),
+    'blueprint': (
+      (0xFFDDEFFF, 0xFF92BFF2, 0xFF124B9C),
+      (0xFF09256B, 0xFF02316A, 0xFF99E6FF),
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final pairs = <String, List<Color>>{
-      'blue': [const Color(0xFFE1EAF8), const Color(0xFF1A2940)],
-      'green': [const Color(0xFFE0EFE7), const Color(0xFF1B3028)],
-      'purple': [const Color(0xFFEFE3F4), const Color(0xFF30243D)],
-      'slate': [const Color(0xFFE4ECF5), const Color(0xFF1E2B3A)],
-      'sage': [const Color(0xFFE7EEE7), const Color(0xFF202F29)],
-      'linen': [const Color(0xFFF3EADD), const Color(0xFF30281F)],
-      'ocean': [const Color(0xFFD6F1F3), const Color(0xFF102E45)],
-      'geometry': [const Color(0xFFE8E4F5), const Color(0xFF29213E)],
-      'dusk': [const Color(0xFFF2DFE8), const Color(0xFF302341)],
-      'forest': [const Color(0xFFDDECE4), const Color(0xFF13372F)],
-      'rose': [const Color(0xFFF4E0E4), const Color(0xFF3C2532)],
-    };
-    final backdrop =
-        pairs[style]?[isDark ? 1 : 0] ??
-        Theme.of(context).colorScheme.surfaceContainerLow;
-    final base = preview
-        ? Color.lerp(backdrop, Theme.of(context).colorScheme.primary, 0.28)!
-        : backdrop;
-    final decorated = [
-      'ocean',
-      'geometry',
-      'dusk',
-      'forest',
-      'rose',
-    ].contains(style);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: base,
-        gradient: decorated
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+    final path = photoPath;
+    if (path == null || photoOpacity <= 0) return _compose(context);
+    return PhotoWallpaper(
+      path: path,
+      x: x,
+      y: y,
+      zoom: zoom,
+      opacity: photoOpacity,
+      background: this,
+    );
+  }
+
+  Widget _compose(BuildContext context, [Widget? photo]) {
+    final dark =
+        (brightness ?? Theme.of(context).brightness) == Brightness.dark;
+    final mix = photo == null ? 0.0 : photoOpacity;
+    if (photo != null && mix >= 1) return photo;
+    final scene = _scenes[style];
+    if (scene == null) {
+      final pair = _solidColors[style] ?? _solidColors['plain']!;
+      return ColoredBox(
+        color: Color(dark ? pair.$2 : pair.$1),
+        child: photo ?? const SizedBox.expand(),
+      );
+    }
+    final (top, bottom, accent) = dark ? scene.$2 : scene.$1;
+    final drawing = CustomPaint(
+      painter: _ScenePainter(style, dark, preview, Color(accent)),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(top), Color(bottom)],
+            ),
+          ),
+        ),
+        ?photo,
+        if (mix == 0)
+          drawing
+        else
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) {
+              // Keep the subject clear and let the theme frame the photo.
+              final remaining = 1 - mix;
+              return RadialGradient(
+                radius: 0.64,
+                transform: const _FitPhotoMask(),
                 colors: [
-                  base,
-                  Color.lerp(
-                    base,
-                    isDark ? const Color(0xFF101A30) : const Color(0xFFF5E5CC),
-                    0.65,
-                  )!,
+                  Colors.white.withValues(
+                    alpha: remaining * remaining * remaining,
+                  ),
+                  Colors.white.withValues(alpha: remaining * remaining),
+                  Colors.white.withValues(alpha: 1 - mix * mix * mix),
                 ],
-              )
-            : null,
-      ),
-      child: CustomPaint(
-        painter: _Pattern(style, isDark, preview),
-        child: const SizedBox.expand(),
-      ),
+                stops: const [0, 0.36, 1],
+              ).createShader(rect);
+            },
+            child: drawing,
+          ),
+      ],
     );
   }
 }
 
-class _Pattern extends CustomPainter {
-  const _Pattern(this.style, this.isDark, this.preview);
-  final String style;
-  final bool isDark;
-  final bool preview;
+// Fit the mask to the screen so the same portion of a portrait and a
+// landscape photo stays clear, including the small editor preview.
+class _FitPhotoMask extends GradientTransform {
+  const _FitPhotoMask();
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (!['ocean', 'geometry', 'dusk', 'forest', 'rose'].contains(style))
-      return;
-    final paint = Paint()
-      ..color = Colors.white.withValues(
-        alpha: preview
-            ? 0.48
-            : isDark
-            ? 0.045
-            : 0.28,
-      );
-    for (var i = 0; i < 9; i++) {
-      final x = ((i * 37 + 13) % 100) / 100 * size.width;
-      final y = ((i * 23 + 7) % 100) / 100 * size.height;
-      final r = math.min(size.width, size.height) * (0.06 + (i % 3) * 0.045);
-      if (style == 'geometry') {
-        canvas.drawPath(
-          Path()
-            ..moveTo(x, y - r)
-            ..lineTo(x + r, y)
-            ..lineTo(x, y + r)
-            ..lineTo(x - r, y)
-            ..close(),
-          paint,
-        );
-      } else if (style == 'ocean') {
-        canvas.drawCircle(Offset(x, y), r, paint);
-        canvas.drawCircle(
-          Offset(x, y),
-          r,
-          Paint()
-            ..color = Colors.white.withValues(alpha: 0.16)
-            ..style = PaintingStyle.stroke,
-        );
-      } else {
-        canvas.drawOval(
-          Rect.fromCenter(center: Offset(x, y), width: r * 5, height: r * 2),
-          paint
-            ..maskFilter = MaskFilter.blur(
-              BlurStyle.normal,
-              math.min(size.width, size.height) * 0.09,
-            ),
-        );
-      }
-    }
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    final unit = bounds.shortestSide;
+    if (unit == 0) return Matrix4.identity();
+    return Matrix4.identity()
+      ..translateByDouble(bounds.center.dx, bounds.center.dy, 0, 1)
+      ..scaleByDouble(bounds.width / unit, bounds.height / unit, 1, 1)
+      ..translateByDouble(-bounds.center.dx, -bounds.center.dy, 0, 1);
   }
-
-  @override
-  bool shouldRepaint(_Pattern old) =>
-      old.style != style || old.isDark != isDark || old.preview != preview;
 }
 
 class PhotoWallpaper extends StatefulWidget {
@@ -131,10 +208,12 @@ class PhotoWallpaper extends StatefulWidget {
     this.y = 0,
     this.zoom = 1,
     this.opacity = 1,
+    this.background,
   });
   final String path;
   final double x, y, zoom;
   final double opacity;
+  final ThemeWallpaper? background;
 
   static ImageProvider<Object> imageProvider(
     String path,
@@ -234,14 +313,16 @@ class _PhotoWallpaperState extends State<PhotoWallpaper> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final image = _frame?.image;
-      if (image == null) return const SizedBox.expand();
+      if (image == null) {
+        return widget.background?._compose(context) ?? const SizedBox.expand();
+      }
       final viewport = constraints.biggest;
       final (:photo, :pan) = PhotoWallpaper.crop(
         viewport,
         Size(image.width.toDouble(), image.height.toDouble()),
         widget.zoom,
       );
-      return ClipRect(
+      final layer = ClipRect(
         child: Stack(
           children: [
             Positioned(
@@ -259,6 +340,7 @@ class _PhotoWallpaperState extends State<PhotoWallpaper> {
           ],
         ),
       );
+      return widget.background?._compose(context, layer) ?? layer;
     },
   );
 }

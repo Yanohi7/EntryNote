@@ -57,9 +57,7 @@ class _CategoryDeletePageState extends State<CategoryDeletePage> {
       _loading = false;
       _summary = summary;
       if (summary == null) {
-        _error =
-            cubit.state.errorMessage ??
-            AppLocalizations.of(context)!.couldNotLoadDeletionDetails;
+        _error = AppLocalizations.of(context)!.couldNotLoadDeletionDetails;
       }
     });
   }
@@ -83,9 +81,8 @@ class _CategoryDeletePageState extends State<CategoryDeletePage> {
     if (!deleted) {
       setState(() {
         _deleting = false;
-        _error =
-            cubit.state.errorMessage ??
-            AppLocalizations.of(context)!.couldNotDeleteCategoryPleaseTryAgain;
+        _error = AppLocalizations.of(context)!
+            .couldNotDeleteCategoryPleaseTryAgain;
       });
       return;
     }

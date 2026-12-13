@@ -51,13 +51,13 @@ void main() {
       final date = tester.getCenter(
         find.byTooltip(formatEntryDate(entry.createdAt)).first,
       );
-      for (final label in [
-        'Files',
-        'Audio',
-        'Images',
-        'Remove from favorites',
-        'Unpin',
-      ]) {
+      final strip = tester.getCenter(find.byTooltip('Images')).dy;
+      expect(strip, lessThan(date.dy));
+      expect(find.text('1'), findsNWidgets(3));
+      for (final label in ['Files', 'Audio']) {
+        expect(tester.getCenter(find.byTooltip(label)).dy, closeTo(strip, 1));
+      }
+      for (final label in ['Remove from favorites', 'Unpin']) {
         expect(tester.getCenter(find.byTooltip(label)).dy, closeTo(date.dy, 1));
       }
       expect(tester.takeException(), isNull);
@@ -71,8 +71,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     for (final (width, columns) in [
-      (320.0, [2, 1, 1]),
-      (1100.0, [6, 4, 3]),
+      (320.0, [2, 1, 1, 1]),
+      (1100.0, [6, 4, 3, 1]),
     ]) {
       tester.view.physicalSize = Size(width, 650);
       for (final (index, size) in NoteCardSize.values.indexed) {

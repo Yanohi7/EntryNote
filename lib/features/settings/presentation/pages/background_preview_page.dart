@@ -6,13 +6,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 
 import '../../../../core/presentation/app_preferences.dart';
+import '../../../../core/presentation/palette_labels.dart';
+import '../../../../core/presentation/widgets/palette_preview.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/presentation/widgets/app_ui.dart';
 import '../../../../core/presentation/widgets/wallpaper.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../entry/presentation/pages/home_page.dart';
 
 class PhotoComposition {
-  const PhotoComposition(this.x, this.y, this.zoom, this.fade, this.opacity);
+  const PhotoComposition(
+    this.x,
+    this.y,
+    this.zoom,
+    this.fade,
+    this.opacity,
+    this.palette,
+  );
+  final AppPalette palette;
   final double x, y, zoom, fade, opacity;
 }
 
@@ -47,10 +58,13 @@ class _BackgroundPreviewPageState extends State<BackgroundPreviewPage> {
   String? get _photoPath =>
       widget.opacityOnly ? widget.preferences.backgroundPath : widget.path;
 
+  late AppPalette _palette = widget.preferences.palette;
   late double _x = widget.isExisting ? widget.preferences.photoX : 0;
   late double _y = widget.isExisting ? widget.preferences.photoY : 0;
   late double _zoom = widget.isExisting ? widget.preferences.photoZoom : 1;
-  late double _fade = widget.isExisting ? widget.preferences.backgroundFade : 0;
+  late double _fade = widget.isExisting
+      ? widget.preferences.backgroundFade
+      : 0.38;
   late double _opacity = widget.preferences.surfaceOpacity;
   double _gestureZoom = 1, _gestureX = 0, _gestureY = 0;
   Offset _gestureOrigin = Offset.zero;
@@ -99,7 +113,14 @@ class _BackgroundPreviewPageState extends State<BackgroundPreviewPage> {
 
   Future<void> _apply() async {
     if (_applying) return;
-    final composition = PhotoComposition(_x, _y, _zoom, _fade, _opacity);
+    final composition = PhotoComposition(
+      _x,
+      _y,
+      _zoom,
+      _fade,
+      _opacity,
+      _palette,
+    );
     final save = widget.onApply;
     if (save != null) {
       setState(() => _applying = true);
@@ -176,12 +197,13 @@ class _BackgroundPreviewPageState extends State<BackgroundPreviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final media = MediaQuery.of(context);
     final screen = media.size;
     final photo = _photoPath;
     final theme = AppTheme.build(
       Theme.of(context).brightness,
-      palette: widget.preferences.palette,
+      palette: _palette,
       surfaceOpacity: _opacity,
     ).copyWith(scaffoldBackgroundColor: Colors.transparent);
     return PopScope(
@@ -295,20 +317,13 @@ class _BackgroundPreviewPageState extends State<BackgroundPreviewPage> {
                                           fit: StackFit.expand,
                                           children: [
                                             ThemeWallpaper(
-                                              style: widget
-                                                  .preferences
-                                                  .backgroundStyle,
+                                              style: _palette.backgroundStyle,
+                                              photoPath: photo,
+                                              x: _x,
+                                              y: _y,
+                                              zoom: _zoom,
+                                              photoOpacity: 1 - _fade,
                                             ),
-                                            if (photo != null)
-                                              Opacity(
-                                                opacity: 1 - _fade,
-                                                child: PhotoWallpaper(
-                                                  path: photo,
-                                                  x: _x,
-                                                  y: _y,
-                                                  zoom: _zoom,
-                                                ),
-                                              ),
                                             const HomePage(isPreview: true),
                                           ],
                                         ),
@@ -329,23 +344,79 @@ class _BackgroundPreviewPageState extends State<BackgroundPreviewPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!widget.opacityOnly) ...[
+                          Text(
+                            l10n.appColorTheme,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          DropdownButton<AppPalette>(
+                            key: const Key('photo-theme'),
+                            value: _palette,
+                            isExpanded: true,
+                            itemHeight: null,
+                            menuMaxHeight: 350,
+                            items: [
+                              for (final choice in AppPalette.presets)
+                                if (widget.preferences.canUsePalette(choice) ||
+                                    choice == _palette)
+                                  DropdownMenuItem(
+                                    value: choice,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 54,
+                                            child: PalettePreview(
+                                              palette: choice,
+                                              height: 36,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Text(
+                                              paletteLabel(context, choice),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                            ],
+                            onChanged: _applying
+                                ? null
+                                : (choice) {
+                                    if (choice != null) {
+                                      setState(() => _palette = choice);
+                                    }
+                                  },
+                          ),
+                          const SizedBox(height: 8),
                           _slider(
-                            'Zoom · ${(_zoom * 100).round()}%',
+                            '${l10n.zoom} · ${(_zoom * 100).round()}%',
                             _zoom,
                             1,
                             3,
                             (value) => _zoom = value,
                           ),
                           _slider(
-                            'Photo opacity · ${((1 - _fade) * 100).round()}%',
+                            '${l10n.photoOpacity} · ${((1 - _fade) * 100).round()}%',
                             1 - _fade,
-                            0.04,
+                            0,
                             1,
                             (value) => _fade = 1 - value,
                           ),
+                          if (_palette.isPremium) ...[
+                            Text(
+                              l10n.photoBlendHint,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
                         ],
                         _slider(
-                          'Interface opacity · ${(_opacity * 100).round()}%',
+                          '${l10n.interfaceOpacity} · ${(_opacity * 100).round()}%',
                           _opacity,
                           0.25,
                           1,

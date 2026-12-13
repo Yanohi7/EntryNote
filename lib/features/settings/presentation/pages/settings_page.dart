@@ -12,8 +12,7 @@ import '../../../entry/presentation/cubit/entry_cubit.dart';
 import '../../../entry/presentation/entry_transfer.dart';
 import '../../../entry/presentation/pages/private_content_page.dart';
 import '../../../premium/presentation/pages/premium_page.dart';
-import '../../../../core/presentation/widgets/wallpaper.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/palette_preview.dart';
 import '../widgets/background_settings.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -208,20 +207,17 @@ class SettingsPage extends StatelessWidget {
                           AppLocalizations.of(context)!.appColorTheme,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        const SizedBox(height: 6),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 10,
-                          runSpacing: 12,
-                          children: [
-                            for (final premium in [false, true])
-                              for (final palette in AppPalette.presets.where(
-                                (item) => item.isPremium == premium,
-                              ))
-                                _palette(context, palette),
-                          ],
-                        ),
+                        for (final premium in [false, true]) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            premium
+                                ? AppLocalizations.of(context)!.premiumThemes
+                                : AppLocalizations.of(context)!.freeThemes,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 10),
+                          _paletteGrid(context, premium: premium),
+                        ],
                       ],
                     ),
                   ),
@@ -285,106 +281,118 @@ class SettingsPage extends StatelessWidget {
       );
     },
   );
+
+  Widget _paletteGrid(BuildContext context, {required bool premium}) {
+    final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 10.0;
+        final minWidth = (premium ? 99 : 72) * scale.clamp(1.0, 2.0);
+        final columns = ((constraints.maxWidth + gap) / (minWidth + gap))
+            .floor()
+            .clamp(1, premium ? 4 : 6);
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: 10,
+          children: [
+            for (final palette in AppPalette.presets)
+              if (palette.isPremium == premium)
+                SizedBox(width: width, child: _palette(context, palette)),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _palette(BuildContext context, AppPalette palette) {
     final colors = Theme.of(context).colorScheme;
-    final selected = _preferences.palette.id == palette.id;
+    final selected = _preferences.palette == palette;
     final locked = !_preferences.canUsePalette(palette);
+    final name = paletteLabel(context, palette);
+    final label = locked
+        ? '$name, ${AppLocalizations.of(context)!.premiumRequired}'
+        : name;
     return Semantics(
       selected: selected,
       button: true,
-      label:
-          '${paletteLabel(context, palette)}${locked ? ', ${AppLocalizations.of(context)!.premiumRequired}' : ''}',
-      child: SizedBox(
-        width:
-            68 *
-            (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1.0, 2.0),
-        child: Column(
-          children: [
-            Tooltip(
-              message:
-                  '${paletteLabel(context, palette)}${locked ? ' · Premium' : ''}',
-              child: InkResponse(
-                key: ValueKey('theme-${palette.id}'),
-                radius: 25,
-                onTap: _preferences.isSaving
-                    ? null
-                    : () {
-                        if (locked) {
-                          showPremiumDialog(
-                            context,
-                            trialTheme: palette,
-                            preferences: _preferences,
-                          );
-                        } else {
-                          _save(
-                            context,
-                            () => _preferences.setPalette(palette),
-                          );
-                        }
-                      },
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: selected
-                              ? colors.primary
-                              : colors.outlineVariant,
-                          width: selected ? 2.5 : 1,
-                        ),
-                      ),
-                      child: ClipOval(
-                        child: Theme(
-                          data: AppTheme.build(
-                            Theme.of(context).brightness,
-                            palette: palette,
-                          ),
-                          child: ThemeWallpaper(
-                            style: palette.backgroundStyle,
-                            preview: true,
-                          ),
-                        ),
-                      ),
+      label: label,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: InkWell(
+          key: ValueKey('theme-${palette.id}'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: _preferences.isSaving
+              ? null
+              : () {
+                  if (locked) {
+                    showPremiumDialog(
+                      context,
+                      trialTheme: palette,
+                      preferences: _preferences,
+                    );
+                  } else if (!selected) {
+                    _save(context, () => _preferences.setPalette(palette));
+                  }
+                },
+          child: ExcludeSemantics(
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: selected ? colors.primary : colors.outlineVariant,
+                      width: selected ? 2 : 1,
+                      strokeAlign: BorderSide.strokeAlignInside,
                     ),
-                    if (locked)
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: colors.outlineVariant),
-                          ),
-                          child: Icon(
-                            Icons.lock_outline,
-                            size: 12,
-                            color: colors.onSurface,
+                  ),
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      PalettePreview(
+                        palette: palette,
+                        height: palette.isPremium ? 92 : 58,
+                      ),
+                      if (locked || selected)
+                        Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: selected ? colors.primary : colors.surface,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(
+                                selected ? Icons.check : Icons.lock_outline,
+                                size: 14,
+                                color: selected
+                                    ? colors.onPrimary
+                                    : colors.onSurface,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              paletteLabel(context, palette),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurface,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

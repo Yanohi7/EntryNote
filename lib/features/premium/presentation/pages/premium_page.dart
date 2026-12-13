@@ -51,39 +51,84 @@ class PremiumDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(
-                  colors: [
-                    theme.colorScheme.primaryContainer,
-                    theme.colorScheme.secondaryContainer,
+            if (trialTheme case final palette?) ...[
+              Text(
+                paletteLabel(context, palette),
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final mode in [Brightness.light, Brightness.dark])
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                          children: [
+                            PalettePreview(
+                              palette: palette,
+                              brightness: mode,
+                              height: 112,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              mode == Brightness.light
+                                  ? AppLocalizations.of(context)!.light
+                                  : AppLocalizations.of(context)!.dark,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (entriesAds.rewardedId != null) ...[
+                _TrialAction(
+                  description: AppLocalizations.of(context)!
+                      .tryThemeFor24Hours(paletteLabel(context, palette)),
+                  completed: _preferences.completedThemeAds(palette),
+                  recordReward: () => _preferences.recordThemeAd(palette),
+                  preferences: _preferences,
+                ),
+                const SizedBox(height: 8),
+              ],
+              _PremiumPurchaseActions(preferences: _preferences),
+            ] else
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: LinearGradient(
+                    colors: [
+                      theme.colorScheme.primaryContainer,
+                      theme.colorScheme.secondaryContainer,
+                    ],
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.workspace_premium_outlined,
+                      size: 32,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context)!.makeSpaceForYourIdeas,
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      )!.beautifulColorThemesAFocusedWorkspaceMoreRoomForWhatMatters,
+                    ),
                   ],
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.workspace_premium_outlined,
-                    size: 32,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    AppLocalizations.of(context)!.makeSpaceForYourIdeas,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    )!.beautifulColorThemesAFocusedWorkspaceMoreRoomForWhatMatters,
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 16),
             if (trialBackground && entriesAds.rewardedId != null) ...[
               _TrialAction(
@@ -133,39 +178,33 @@ class PremiumDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 12,
-              children: [
-                for (final palette in AppPalette.presets.where(
-                  (item) => item.isPremium,
-                ))
-                  SizedBox(
-                    width: 80,
-                    child: Column(
-                      children: [
-                        PalettePreview(palette: palette),
-                        const SizedBox(height: 4),
-                        Text(
-                          paletteLabel(context, palette),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
+            if (trialTheme == null) ...[
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 12,
+                children: [
+                  for (final palette in AppPalette.presets.where(
+                    (item) => item.isPremium,
+                  ))
+                    SizedBox(
+                      width: 80,
+                      child: Column(
+                        children: [
+                          PalettePreview(palette: palette),
+                          const SizedBox(height: 4),
+                          Text(
+                            paletteLabel(context, palette),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            if (trialTheme != null && entriesAds.rewardedId != null)
-              _TrialAction(
-                description: AppLocalizations.of(context)!
-                    .tryThemeFor24Hours(paletteLabel(context, trialTheme!)),
-                completed: _preferences.completedThemeAds(trialTheme!),
-                recordReward: () => _preferences.recordThemeAd(trialTheme!),
-                preferences: _preferences,
+                ],
               ),
-            const SizedBox(height: 8),
-            _PremiumPurchaseActions(preferences: _preferences),
+              const SizedBox(height: 24),
+              _PremiumPurchaseActions(preferences: _preferences),
+            ],
           ],
         ),
       );

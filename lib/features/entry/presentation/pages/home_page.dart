@@ -54,6 +54,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   bool _importing = false;
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   bool _favoritesOnly = false;
   bool _searchOpen = false;
   bool _globalSearch = false;
@@ -150,8 +151,64 @@ class _HomePageState extends State<HomePage> {
     if (!widget.isPreview) {
       EntryFileInbox.instance.removeListener(_incomingEntry);
     }
+    _searchFocus.dispose();
     _search.dispose();
     super.dispose();
+  }
+
+  void _closeSearch() {
+    _searchFocus.unfocus();
+    setState(() {
+      _search.clear();
+      _searchOpen = false;
+      _globalSearch = false;
+    });
+  }
+
+  AppBar _searchBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppBar(
+      toolbarHeight: MediaQuery.textScalerOf(context).scale(14) + 48,
+      leading: IconButton(
+        tooltip: l10n.closeSearch,
+        icon: const BackButtonIcon(),
+        onPressed: _closeSearch,
+      ),
+      titleSpacing: 0,
+      title: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _closeSearch();
+        },
+        child: TextField(
+          controller: _search,
+          focusNode: _searchFocus,
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: l10n.searchEntries,
+            suffixIcon: _search.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: l10n.clearSearch,
+                    icon: const Icon(Icons.cancel, size: 19),
+                    onPressed: () {
+                      setState(_search.clear);
+                      _searchFocus.requestFocus();
+                    },
+                  ),
+          ),
+        ),
+      ),
+      actions: [
+        IconButton(
+          tooltip: l10n.filterSort,
+          icon: const Icon(Icons.swap_vert),
+          onPressed: _filters,
+        ),
+      ],
+    );
   }
 
   void _push(Widget page) =>
@@ -265,9 +322,7 @@ class _HomePageState extends State<HomePage> {
   // Explain the active view and offer a recovery action without moving entries
   Widget _emptyEntries({required int? categoryId, required bool busy}) {
     final colors = Theme.of(context).colorScheme;
-    final hasFilters =
-        _viewOptions.time != AppLocalizations.of(context)!.allTime ||
-        _viewOptions.content != AppLocalizations.of(context)!.allTypes;
+    final hasFilters = _viewOptions.hasFilters;
     late final IconData icon;
     late final String title;
     late final String message;
@@ -287,7 +342,9 @@ class _HomePageState extends State<HomePage> {
           : AppLocalizations.of(context)!.clearSearch;
       onAction = () => setState(() {
         _search.clear();
-        _viewOptions = const EntryViewOptions();
+        if (hasFilters) {
+          _viewOptions = EntryViewOptions(sort: _viewOptions.sort);
+        }
       });
     } else if (hasFilters) {
       icon = Icons.filter_alt_off_outlined;
@@ -352,9 +409,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<Entry> _visibleEntries(List<Entry> entries, int? selectedCategoryId) {
-    final now = _viewOptions.time == AppLocalizations.of(context)!.allTime
-        ? null
-        : DateTime.now();
+    final now = _viewOptions.filtersByDate ? DateTime.now() : null;
     final key = (
       source: entries,
       search: _search.text.trim().toLowerCase(),
@@ -425,59 +480,59 @@ class _HomePageState extends State<HomePage> {
         final waitingForDrive = loadingInitialEntries && state.entries.isEmpty;
         final busy = state.isSaving || state.status == EntryStatus.loading;
         return Scaffold(
-          appBar: AppBar(
-            title: _favoritesOnly
-                ? Text(
-                    AppLocalizations.of(context)!.favorites,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  )
-                : null,
-            actions: [
-              IconButton(
-                tooltip: AppLocalizations.of(context)!.search,
-                icon: Icon(_searchOpen ? Icons.close : Icons.search),
-                onPressed: () => setState(() {
-                  _searchOpen = !_searchOpen;
-                  if (!_searchOpen) _search.clear();
-                }),
-              ),
-              IconButton(
-                tooltip: AppLocalizations.of(context)!.filterSort,
-                icon: const Icon(Icons.swap_vert),
-                onPressed: _filters,
-              ),
-              PopupMenuButton<NoteCardSize>(
-                tooltip: AppLocalizations.of(context)!.noteSize,
-                icon: Icon(appPreferences.noteCardSize.icon),
-                onSelected: _changeCardSize,
-                itemBuilder: (_) => [
-                  for (final size in NoteCardSize.values)
-                    CheckedPopupMenuItem(
-                      value: size,
-                      checked: size == appPreferences.noteCardSize,
-                      child: Text(switch (size) {
-                        NoteCardSize.compact => AppLocalizations.of(
-                          context,
-                        )!.compact,
-                        NoteCardSize.standard => AppLocalizations.of(
-                          context,
-                        )!.standard,
-                        NoteCardSize.large => AppLocalizations.of(
-                          context,
-                        )!.large,
-                      }),
+          appBar: _searchOpen
+              ? _searchBar(context)
+              : AppBar(
+                  title: _favoritesOnly
+                      ? Text(
+                          AppLocalizations.of(context)!.favorites,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      : null,
+                  actions: [
+                    IconButton(
+                      tooltip: AppLocalizations.of(context)!.search,
+                      icon: const Icon(Icons.search),
+                      onPressed: () => setState(() => _searchOpen = true),
                     ),
-                ],
-              ),
-              IconButton(
-                tooltip: AppLocalizations.of(context)!.profile,
-                icon: const ProfileAvatar(diameter: 30),
-                onPressed: () => _push(const ProfilePage()),
-              ),
-              const SizedBox(width: 6),
-            ],
-          ),
+                    IconButton(
+                      tooltip: AppLocalizations.of(context)!.filterSort,
+                      icon: const Icon(Icons.swap_vert),
+                      onPressed: _filters,
+                    ),
+                    PopupMenuButton<NoteCardSize>(
+                      tooltip: AppLocalizations.of(context)!.noteSize,
+                      icon: Icon(appPreferences.noteCardSize.icon),
+                      onSelected: _changeCardSize,
+                      itemBuilder: (_) => [
+                        for (final size in NoteCardSize.values)
+                          CheckedPopupMenuItem(
+                            value: size,
+                            checked: size == appPreferences.noteCardSize,
+                            child: Text(switch (size) {
+                              NoteCardSize.compact => AppLocalizations.of(
+                                context,
+                              )!.compact,
+                              NoteCardSize.standard => AppLocalizations.of(
+                                context,
+                              )!.standard,
+                              NoteCardSize.large => AppLocalizations.of(
+                                context,
+                              )!.large,
+                              NoteCardSize.feed => AppLocalizations.of(context)!.feed,
+                            }),
+                          ),
+                      ],
+                    ),
+                    IconButton(
+                      tooltip: AppLocalizations.of(context)!.profile,
+                      icon: const ProfileAvatar(diameter: 30),
+                      onPressed: () => _push(const ProfilePage()),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ),
           // Keep each main destination in one place without duplicating header actions
           drawer: Drawer(
             width: 280,
@@ -567,7 +622,7 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   children: [
                     if (!widget.isPreview) const EntryMiniPlayer(),
-                    if (!_favoritesOnly || _searchOpen)
+                    if (!_favoritesOnly)
                       Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
@@ -588,60 +643,35 @@ class _HomePageState extends State<HomePage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 if (_searchOpen) ...[
-                                  TextField(
-                                    controller: _search,
-                                    autofocus: true,
-                                    onChanged: (_) => setState(() {}),
-                                    decoration: InputDecoration(
-                                      hintText: AppLocalizations.of(context)!
-                                          .searchEntries,
-                                      prefixIcon: const Icon(
-                                        Icons.search,
-                                        size: 20,
-                                      ),
-                                      suffixIcon: IconButton(
-                                        tooltip: AppLocalizations.of(context)!
-                                            .clearSearch,
-                                        icon: const Icon(Icons.close, size: 18),
-                                        onPressed: () =>
-                                            setState(_search.clear),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  if (!_favoritesOnly)
-                                    Wrap(
-                                      spacing: 8,
-                                      children: [
-                                        for (final global in [false, true])
-                                          ChoiceChip(
-                                            label: Text(
-                                              global
-                                                  ? AppLocalizations.of(
-                                                      context,
-                                                    )!.globalSearch
-                                                  : AppLocalizations.of(
-                                                      context,
-                                                    )!.inCurrentCategory,
-                                              style: TextStyle(
-                                                color: _globalSearch == global
-                                                    ? colors.onPrimary
-                                                    : colors.onSurface,
-                                              ),
-                                            ),
-                                            selected: _globalSearch == global,
-                                            onSelected: (_) => setState(
-                                              () => _globalSearch = global,
+                                  Wrap(
+                                    spacing: 8,
+                                    children: [
+                                      for (final global in [false, true])
+                                        ChoiceChip(
+                                          label: Text(
+                                            global
+                                                ? AppLocalizations.of(context)!
+                                                      .globalSearch
+                                                : AppLocalizations.of(context)!
+                                                      .inCurrentCategory,
+                                            style: TextStyle(
+                                              color: _globalSearch == global
+                                                  ? colors.onPrimary
+                                                  : colors.onSurface,
                                             ),
                                           ),
-                                      ],
-                                    ),
+                                          selected: _globalSearch == global,
+                                          onSelected: (_) => setState(
+                                            () => _globalSearch = global,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                   const SizedBox(height: 12),
                                 ],
-                                if (!_favoritesOnly)
-                                  CategoriesNavigation(
-                                    isPreview: widget.isPreview,
-                                  ),
+                                CategoriesNavigation(
+                                  isPreview: widget.isPreview,
+                                ),
                               ],
                             ),
                           ),
@@ -649,7 +679,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                     Expanded(
                       child: CustomScrollView(
-                        key: const PageStorageKey('entries-scroll'),
+                        key: PageStorageKey(appPreferences.noteCardSize),
                         slivers: [
                           if (state.status == EntryStatus.loading ||
                               state.status == EntryStatus.initial)

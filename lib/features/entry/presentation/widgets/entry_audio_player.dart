@@ -127,10 +127,7 @@ class EntryAudioPlayer extends StatelessWidget {
                   if (active)
                     _PlaybackTime(playback)
                   else
-                    Text(
-                      AppLocalizations.of(context)!.tapToListen,
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    _IdleTime(playback, attachment),
                 ],
               ),
             ),
@@ -158,6 +155,156 @@ class EntryAudioPlayer extends StatelessWidget {
       ],
     );
   }
+}
+
+class CardAudioPlayer extends StatefulWidget {
+  const CardAudioPlayer({
+    super.key,
+    required this.attachments,
+    required this.enabled,
+  });
+  final List<MediaAttachment> attachments;
+  final bool enabled;
+
+  @override
+  State<CardAudioPlayer> createState() => _CardAudioPlayerState();
+}
+
+class _CardAudioPlayerState extends State<CardAudioPlayer> {
+  String? _selected;
+  late final EntryPlayback _playback;
+
+  @override
+  void initState() {
+    super.initState();
+    _playback = context.read<EntryPlayback>();
+    _followPlayingTrack();
+    _playback.addListener(_followPlayingTrack);
+  }
+
+  void _followPlayingTrack() {
+    final path = _playback.track?.localPath;
+    if (path != null &&
+        (_selected == null || _playback.isPlaying) &&
+        widget.attachments.any((f) => f.localPath == path)) {
+      _selected = path;
+    }
+  }
+
+  @override
+  void dispose() {
+    _playback.removeListener(_followPlayingTrack);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _playback,
+    builder: (context, _) {
+      final l = AppLocalizations.of(context)!;
+      final files = widget.attachments;
+      final index = files
+          .indexWhere((file) => file.localPath == _selected)
+          .clamp(0, files.length - 1);
+      final file = files[index];
+      final active = _playback.track?.localPath == file.localPath;
+      final playing = active && _playback.isPlaying;
+      final enabled = widget.enabled && !_playback.isBusy;
+      void toggle(MediaAttachment item) =>
+          _run(context, _playback.toggle(item), l.couldNotPlayThisAudioFile);
+      Widget skip(int delta) => IconButton(
+        tooltip: delta > 0 ? l.nextRecording : l.previousRecording,
+        style: IconButton.styleFrom(
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          minimumSize: const Size(36, 44),
+          padding: EdgeInsets.zero,
+        ),
+        icon: Icon(
+          delta > 0 ? Icons.skip_next_rounded : Icons.skip_previous_rounded,
+        ),
+        onPressed: !enabled
+            ? null
+            : () {
+                final next = files[(index + delta) % files.length];
+                setState(() => _selected = next.localPath);
+                if (playing) toggle(next);
+              },
+      );
+      final theme = Theme.of(context);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton.filledTonal(
+                    tooltip: playing ? l.pauseAudio : l.playAudio,
+                    onPressed: enabled ? () => toggle(file) : null,
+                    icon: Icon(
+                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          file.audioTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        if (active)
+                          _PlaybackTime(_playback)
+                        else
+                          _IdleTime(_playback, file),
+                      ],
+                    ),
+                  ),
+                  if (files.length > 1) ...[skip(-1), skip(1)],
+                ],
+              ),
+              SizedBox(
+                height: 32,
+                child: active
+                    ? _PlaybackSlider(
+                        _playback,
+                        key: ValueKey(file.localPath),
+                        enabled: enabled,
+                      )
+                    : const Slider(value: 0, onChanged: null),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _IdleTime extends StatelessWidget {
+  const _IdleTime(this.playback, this.file);
+  final EntryPlayback playback;
+  final MediaAttachment file;
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Duration?>(
+    key: ValueKey(file.localPath),
+    future: playback.durationOf(file),
+    builder: (context, snapshot) => Text(
+      snapshot.hasData
+          ? _PlaybackTime._time(snapshot.data!)
+          : AppLocalizations.of(context)!.tapToListen,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+  );
 }
 
 class EntryMiniPlayer extends StatelessWidget {
@@ -254,6 +401,8 @@ class _PlaybackTime extends StatelessWidget {
     valueListenable: playback.position,
     builder: (context, position, _) => Text(
       '${_time(position)} / ${_time(playback.duration)}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.bodySmall,
     ),
   );

@@ -144,11 +144,21 @@ class _CategoryCreatePageState extends State<CategoryCreatePage> {
     if (!mounted) return;
 
     if (!saved) {
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
         _submitting = false;
-        _saveError =
-            cubit.state.errorMessage ??
-            AppLocalizations.of(context)!.failedToSaveCategory;
+        _saveError = switch (cubit.state.errorMessage) {
+          'Category with this name already exists' ||
+          'Category with this name already exists on this level' =>
+            l10n.categoryNameTaken,
+          'Parent category is not available' => l10n.categoryParentUnavailable,
+          "Default category can't be moved to another category!" =>
+            l10n.theDefaultCategoryStaysAtTheTopLevel,
+          "Category can't be moved to itself or to its own subcategory!" =>
+            l10n.categoryInvalidMove,
+          'Enter the category name!' => l10n.enterTheCategoryName,
+          _ => l10n.failedToSaveCategory,
+        };
       });
       return;
     }
@@ -263,7 +273,9 @@ class _CategoryCreatePageState extends State<CategoryCreatePage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const FieldLabel('Name'),
+                      FieldLabel(
+                        AppLocalizations.of(context)!.categoryNameLabel,
+                      ),
                       TextFormField(
                         controller: _name,
                         enabled: !busy,

@@ -43,10 +43,7 @@ class _CategoriesNavigationState extends State<CategoriesNavigation> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                state.errorMessage ??
-                    AppLocalizations.of(context)!.failedToLoadCategories,
-              ),
+              Text(AppLocalizations.of(context)!.failedToLoadCategories),
 
               const SizedBox(height: 8),
               OutlinedButton.icon(

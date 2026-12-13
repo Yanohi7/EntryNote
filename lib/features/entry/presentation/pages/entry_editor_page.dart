@@ -785,8 +785,11 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     if (saved != null) {
       setState(() => _original = saved);
       _content.markSaved(saved.content);
-    } else if (cubit.state.errorMessage case final message?) {
-      _showMessage(message);
+    } else if (cubit.state.errorMessage != null) {
+      _showMessage(
+        AppLocalizations.of(context)!
+            .couldNotSaveTheEntryYourTextIsStillInTheForm,
+      );
     }
   }
 
@@ -820,7 +823,9 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     if (_isPreparingSave || cubit.state.isWriting) return;
     await (favorite ? cubit.toggleFavorite(entry) : cubit.togglePin(entry));
     final error = cubit.state.errorMessage;
-    if (mounted && error != null) _showMessage(error);
+    if (mounted && error != null) {
+      _showMessage(AppLocalizations.of(context)!.couldNotUpdateFlag);
+    }
   }
 
   Future<void> _removeCopiedAttachments(

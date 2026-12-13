@@ -79,11 +79,11 @@ class EntriesGrid extends StatelessWidget {
     );
   }
 
-  Widget _grid(List<Entry> section, SliverGridDelegate layout) => SliverGrid(
-    gridDelegate: layout,
-    delegate: SliverChildBuilderDelegate((context, index) {
+  Widget _grid(List<Entry> section, SliverGridDelegate layout) {
+    final feed = cardSize == NoteCardSize.feed;
+    final delegate = SliverChildBuilderDelegate((context, index) {
       final entry = section[index];
-      return EntryCard(
+      final card = EntryCard(
         key: ValueKey(entry.id),
         entry: entry,
         enabled: enabled,
@@ -94,8 +94,14 @@ class EntriesGrid extends StatelessWidget {
         onFavorite: () => onFavorite(entry),
         onActions: () => onActions(entry),
       );
-    }, childCount: section.length),
-  );
+      return feed
+          ? Padding(padding: const EdgeInsets.only(bottom: 12), child: card)
+          : card;
+    }, childCount: section.length);
+    return feed
+        ? SliverList(delegate: delegate)
+        : SliverGrid(gridDelegate: layout, delegate: delegate);
+  }
 }
 
 class _EntryGridLayout extends SliverGridDelegate {
@@ -113,9 +119,10 @@ class _EntryGridLayout extends SliverGridDelegate {
       fixedHeight,
       scalableHeight,
     ) = switch (cardSize) {
-      NoteCardSize.compact => (136.0, 6, 92.0, 73.0),
+      NoteCardSize.compact => (136.0, 6, 94.0, 62.0),
       NoteCardSize.standard => (154.0, 4, 105.0, 105.0),
-      NoteCardSize.large => (272.0, 3, 110.0, 150.0),
+      NoteCardSize.large => (272.0, 3, 264.0, 122.0),
+      NoteCardSize.feed => throw StateError('Feed uses a sliver list'),
     };
     final minWidth = cardWidth * scale.clamp(1.0, 2.0);
     const gap = 12.0; // Use the same horizontal and vertical gap
@@ -131,7 +138,11 @@ class _EntryGridLayout extends SliverGridDelegate {
       crossAxisSpacing: gap,
       // The gap between grid rows
       mainAxisSpacing: gap,
-      mainAxisExtent: fixedHeight + textScaler.scale(scalableHeight),
+      mainAxisExtent:
+          fixedHeight +
+          (cardSize == NoteCardSize.standard
+              ? textScaler.scale(scalableHeight)
+              : scalableHeight * scale),
     ).getLayout(constraints);
   }
 

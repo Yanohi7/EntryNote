@@ -46,6 +46,48 @@ void main() {
     },
   );
 
+  test('A saved theme becomes available after purchase verification', () async {
+    expect(
+      AppPalette.presets.map((p) => p.id).toSet(),
+      hasLength(AppPalette.presets.length),
+    );
+    storage.values[AppPreferences.storageKey] = jsonEncode({
+      'palette': 'aurora',
+    });
+    await preferences.load(allowPremiumPreview: false);
+    expect(preferences.palette.id, 'graphite');
+    preferences.updatePurchasedPremium(true);
+    expect(preferences.palette.id, 'aurora');
+    preferences.updatePurchasedPremium(false);
+    expect(preferences.palette.id, 'graphite');
+    await preferences.setPalette(
+      AppPalette.presets.firstWhere((p) => p.id == 'coral'),
+    );
+    preferences.updatePurchasedPremium(true);
+    expect(preferences.palette.id, 'coral');
+  });
+
+  test(
+    'Notebook and Honey require access while plain Blue remains free',
+    () async {
+      for (final id in ['notebook', 'honey']) {
+        final palette = AppPalette.presets.singleWhere((p) => p.id == id);
+        storage.values[AppPreferences.storageKey] = jsonEncode({'palette': id});
+        await preferences.load(allowPremiumPreview: false);
+        expect(preferences.palette, AppPalette.graphite);
+        expect(() => preferences.setPalette(palette), throwsStateError);
+        preferences.updatePurchasedPremium(true);
+        expect(preferences.palette, palette);
+        preferences.updatePurchasedPremium(false);
+      }
+      await preferences.setPalette(
+        AppPalette.presets.singleWhere((p) => p.id == 'blue'),
+      );
+      await preferences.load(allowPremiumPreview: false);
+      expect(preferences.palette.id, 'blue');
+    },
+  );
+
   test('Premium and invalid persisted palettes fall back safely', () async {
     for (final id in ['ocean', 'removed-theme']) {
       storage.values[AppPreferences.storageKey] = jsonEncode({
@@ -87,12 +129,44 @@ void main() {
     },
   );
 
+  test('Photo framing and the selected theme persist together', () async {
+    final stars = AppPalette.presets.firstWhere((p) => p.id == 'stars');
+    preferences.updatePurchasedPremium(true);
+    await preferences.applyPhoto(
+      'view.jpg',
+      -.3,
+      .4,
+      1.4,
+      .38,
+      .8,
+      palette: stars,
+    );
+    await preferences.load();
+    expect(preferences.palette, stars);
+    expect(preferences.backgroundPath, 'view.jpg');
+    expect(preferences.backgroundFade, .38);
+    expect(preferences.photoZoom, 1.4);
+    expect(preferences.photoX, -.3);
+    expect(preferences.surfaceOpacity, .8);
+    await preferences.setBackgroundFade(1);
+    await preferences.load();
+    expect(preferences.backgroundFade, 1);
+    expect(preferences.backgroundPath, 'view.jpg');
+  });
+
   test('A photo trial needs two ads and expires after 24 hours', () async {
     await preferences.load(allowPremiumPreview: false);
     expect(await preferences.recordPhotoAd(), isFalse);
     await preferences.load(allowPremiumPreview: false);
     expect(preferences.canChangeBackground, isFalse);
     expect(await preferences.recordPhotoAd(), isTrue);
+    final bows = AppPalette.presets.firstWhere((p) => p.id == 'bows');
+    expect(
+      () =>
+          preferences.applyPhoto('wallpaper.jpg', 0, 0, 1, 0, 1, palette: bows),
+      throwsStateError,
+    );
+    expect(preferences.backgroundPath, isNull);
     await preferences.applyPhoto('wallpaper.jpg', 0, 0, 1, 0, 1);
     expect(preferences.backgroundPath, 'wallpaper.jpg');
 
@@ -121,6 +195,9 @@ void main() {
       expect(preferences.noteCardSize, NoteCardSize.standard);
       await preferences.load(key: 'test_appearance');
       expect(preferences.noteCardSize, NoteCardSize.compact);
+      await preferences.setNoteCardSize(NoteCardSize.feed);
+      await preferences.load(key: 'test_appearance');
+      expect(preferences.noteCardSize, NoteCardSize.feed);
     },
   );
 

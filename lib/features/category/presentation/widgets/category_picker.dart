@@ -150,10 +150,10 @@ class _CategoryPickerState extends State<_CategoryPicker> {
             children: [
               ListTile(
                 title: Text(widget.title),
-                trailing: IconButton(
+                leading: IconButton(
                   tooltip: AppLocalizations.of(context)!.close,
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
+                  icon: const BackButtonIcon(),
                 ),
               ),
               Padding(
@@ -163,13 +163,13 @@ class _CategoryPickerState extends State<_CategoryPicker> {
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context)!.searchCategories,
                     prefixIcon: const Icon(Icons.search),
-                    suffixIcon: query.isEmpty
+                    suffixIcon: _search.text.isEmpty
                         ? null
                         : IconButton(
                             tooltip: AppLocalizations.of(context)!
                                 .clearCategorySearch,
                             onPressed: () => setState(_search.clear),
-                            icon: const Icon(Icons.clear),
+                            icon: const Icon(Icons.cancel, size: 19),
                           ),
                   ),
                   onChanged: (_) => setState(() {}),

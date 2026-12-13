@@ -31,6 +31,88 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appBrightnessTheme => 'Darstellungsmodus';
 
   @override
+  String get categoryNameLabel => 'Name';
+
+  @override
+  String get categoryNameTaken =>
+      'Auf dieser Ebene gibt es bereits eine Kategorie mit diesem Namen.';
+
+  @override
+  String get categoryParentUnavailable =>
+      'Wähle eine andere übergeordnete Kategorie.';
+
+  @override
+  String get categoryInvalidMove =>
+      'Eine Kategorie kann nicht in sich selbst oder eine ihrer Unterkategorien verschoben werden.';
+
+  @override
+  String get closeSearch => 'Suche schließen';
+
+  @override
+  String get freeThemes => 'Kostenlose Designs';
+
+  @override
+  String get premiumThemes => 'Premium-Designs';
+
+  @override
+  String get bubbles => 'Seifenblasen';
+
+  @override
+  String get stars => 'Sterne';
+
+  @override
+  String get bows => 'Schleifen';
+
+  @override
+  String get zoom => 'Zoom';
+
+  @override
+  String get photoOpacity => 'Fotodeckkraft';
+
+  @override
+  String get photoBlendHint =>
+      'Verringere die Deckkraft des Fotos, damit das Design an den Rändern sichtbar wird.';
+
+  @override
+  String get coral => 'Koralle';
+
+  @override
+  String get teal => 'Petrol';
+
+  @override
+  String get notebook => 'Schulheft';
+
+  @override
+  String get honey => 'Honig';
+
+  @override
+  String get indigo => 'Indigo';
+
+  @override
+  String get berry => 'Brombeere';
+
+  @override
+  String get aurora => 'Polarlicht';
+
+  @override
+  String get eclipse => 'Finsternis';
+
+  @override
+  String get dunes => 'Dünen';
+
+  @override
+  String get alpine => 'Alpen';
+
+  @override
+  String get sakura => 'Kirschblüte';
+
+  @override
+  String get terrazzo => 'Terrazzo';
+
+  @override
+  String get blueprint => 'Bauplan';
+
+  @override
   String get appColorTheme => 'Farbschema';
 
   @override
@@ -361,6 +443,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noteSize => 'Kartengröße';
+
+  @override
+  String get feed => 'Feed';
+
+  @override
+  String get readMore => 'Weiterlesen';
+
+  @override
+  String get previousRecording => 'Vorherige Aufnahme';
+
+  @override
+  String get nextRecording => 'Nächste Aufnahme';
+
+  @override
+  String get playVideo => 'Video abspielen';
 
   @override
   String get compact => 'Kompakt';

@@ -31,6 +31,88 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appBrightnessTheme => 'Режим оформлення';
 
   @override
+  String get categoryNameLabel => 'Назва';
+
+  @override
+  String get categoryNameTaken =>
+      'На цьому рівні вже є категорія з такою назвою.';
+
+  @override
+  String get categoryParentUnavailable =>
+      'Виберіть іншу батьківську категорію.';
+
+  @override
+  String get categoryInvalidMove =>
+      'Категорію не можна перемістити в неї саму чи в її підкатегорію.';
+
+  @override
+  String get closeSearch => 'Закрити пошук';
+
+  @override
+  String get freeThemes => 'Безплатні теми';
+
+  @override
+  String get premiumThemes => 'Теми Premium';
+
+  @override
+  String get bubbles => 'Бульбашки';
+
+  @override
+  String get stars => 'Зорі';
+
+  @override
+  String get bows => 'Бантики';
+
+  @override
+  String get zoom => 'Масштаб';
+
+  @override
+  String get photoOpacity => 'Непрозорість фото';
+
+  @override
+  String get photoBlendHint =>
+      'Зменште непрозорість фото, щоб проявити візерунок теми по краях.';
+
+  @override
+  String get coral => 'Корал';
+
+  @override
+  String get teal => 'Бірюза';
+
+  @override
+  String get notebook => 'Зошит';
+
+  @override
+  String get honey => 'Мед';
+
+  @override
+  String get indigo => 'Індиго';
+
+  @override
+  String get berry => 'Ожина';
+
+  @override
+  String get aurora => 'Сяйво';
+
+  @override
+  String get eclipse => 'Затемнення';
+
+  @override
+  String get dunes => 'Дюни';
+
+  @override
+  String get alpine => 'Альпи';
+
+  @override
+  String get sakura => 'Сакура';
+
+  @override
+  String get terrazzo => 'Терацо';
+
+  @override
+  String get blueprint => 'Креслення';
+
+  @override
   String get appColorTheme => 'Колірна тема';
 
   @override
@@ -361,6 +443,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get noteSize => 'Розмір карток';
+
+  @override
+  String get feed => 'Стрічка';
+
+  @override
+  String get readMore => 'Читати далі';
+
+  @override
+  String get previousRecording => 'Попередній аудіозапис';
+
+  @override
+  String get nextRecording => 'Наступний аудіозапис';
+
+  @override
+  String get playVideo => 'Відтворити відео';
 
   @override
   String get compact => 'Компактний';
